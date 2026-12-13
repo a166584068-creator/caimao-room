@@ -175,7 +175,7 @@ dialog::backdrop{background:#04161edf;backdrop-filter:blur(8px)}
   </svg>
   <div><small>深夜书铺　／　二楼</small><h1>菜猫的秘密房间</h1></div>
  </div>
- <div class="rack"><button class="primary" id="allWorks" aria-haspopup="dialog">全部作品</button>
+ <div class="rack"><button class="primary" id="allWorks" disabled aria-haspopup="dialog">开门中…</button>
   <button class="pill" id="clues" aria-label="切换房间提示" aria-pressed="true"><span>藏起提示</span></button>
   <button class="pill" id="musicTop" aria-label="播放菜猫选的唱片"><span>放张唱片</span></button>
  </div>
@@ -205,7 +205,7 @@ dialog::backdrop{background:#04161edf;backdrop-filter:blur(8px)}
 </dialog>
 <main>
  <figure id="scene" aria-label="书铺阁楼，点击亮点探索">
-   <img id="attic" alt="一只戴薄荷绿围巾的黑白小猫，在阁楼里靠窗看店。桌上摊着金鱼绘本，墙上别着月亮的湿鞋。" src="./attic.png">
+   <picture><source media="(max-width:720px)" srcset="./attic-mobile.webp"><img id="attic" alt="一只戴薄荷绿围巾的黑白小猫，在阁楼里靠窗看店。桌上摊着金鱼绘本，墙上别着月亮的湿鞋。" src="./attic.webp" width="1536" height="1024"></picture>
    <div class="light"></div><canvas id="air" width="1152" height="768" aria-hidden="true"></canvas>
    <button id="hit-book" class="spot" aria-label="金鱼借书证"><span class="pin"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 4Q8 2 12 6Q16 2 22 4V20Q16 18 12 22Q8 18 2 20ZM12 6V22M6 9L8 10M16 10L18 9"/></svg></span></button>
    <button id="stubOnWall" hidden><img alt="" id="littleTicket"></button>
@@ -1509,7 +1509,8 @@ function panel(key){
   act(hung===key?'看她的便条':'挂到窗边',()=>hung===key?panel('drawer'):choose(key)).id='pin';
  }
 }
-function postcard(){
+async function postcard(){
+ if(!$('attic').naturalWidth){try{await $('attic').decode()}catch{return}}
  const canvas=el('canvas');canvas.width=1440;canvas.height=1512;const c=canvas.getContext('2d');
  const note=take(),message=note.note;
  c.fillStyle='#faebc9';c.fillRect(0,0,1440,1512);
@@ -1588,6 +1589,10 @@ for(const [key,title,note,artKey] of doors){
  $('shelves').append(tile)
 }
 $('allWorks').onclick=()=>$('works').showModal();
+document.addEventListener('DOMContentLoaded',()=>{
+ $('allWorks').textContent='全部作品';
+ $('allWorks').disabled=false;
+},{once:true});
 $('closeShelf').onclick=()=>$('works').close();
 const selected=new URLSearchParams(location.search).get('play');
 if(selected)document.addEventListener('DOMContentLoaded',()=>enter(selected),{once:true});
