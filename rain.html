@@ -1,0 +1,553 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'none'">
+<title>雨写到一半 · 菜猫夜游记</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark}
+body{margin:0;background:radial-gradient(ellipse at 50% 25%,#1c4648,#0b202a 65%,#091821);color:#f9edcc;min-height:100svh;font:15px/1.6 "Microsoft YaHei",sans-serif;display:grid;place-items:center}
+main{width:min(620px,94vw);margin:18px auto 12px}
+header,footer,.controls,.meta{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{padding:0 6px 12px;font-size:13px;letter-spacing:.23em}
+h1{font:600 clamp(26px,6.9vw,33px)/1.35 "STSong","Songti SC","SimSun",serif;margin:0;letter-spacing:.12em}
+header small{color:#b3d1c3;font-size:12px;letter-spacing:.12em}
+article{border-radius:24px;overflow:hidden;box-shadow:0 12px 60px #0005;position:relative;background:#f8ebcf;color:#19333d;border:1px solid #fbe8bc4d}
+#window{width:100%;display:block;aspect-ratio:2}
+section{padding:20px clamp(18px,5vw,34px) 22px;background:linear-gradient(105deg,#f3debd,#fff4d9 18%,#fff0cf 70%,#f8e6c6)}
+.meta{font-size:12px;color:#516254;letter-spacing:.13em}
+.meta i{display:block;flex:1;border-bottom:1px dashed #956b4e66}
+#cat{font-family:"STSong","Songti SC","SimSun",serif;font-weight:600;margin:9px 0 16px;font-size:clamp(16px,4.1vw,21px)}
+label{font-size:clamp(16px,4.1vw,19px);color:#89502c}
+textarea{border:0;background:repeating-linear-gradient(transparent 0 32px,#c2b89e 32px 33px);display:block;width:100%;border-radius:0;padding:0 3px;resize:none;outline-offset:3px;color:#143f43;font:500 18px/33px "Microsoft YaHei",sans-serif;margin:4px 0 15px}
+textarea::placeholder{font-size:15px;color:#756c5e}
+button{border-radius:100px;padding:12px 16px;background:#174949;border:1px solid #174949;color:#fff6da;font-weight:600;line-height:1.3;font-family:inherit;font-size:15px;cursor:pointer;touch-action:manipulation}
+button:disabled{opacity:.72;cursor:default}
+button:not(:disabled):hover{filter:brightness(1.18)}
+button:focus-visible,textarea:focus-visible{outline:2px solid #cb6d32}
+#save{color:#214646;background:transparent}
+#play{flex:1}
+#hint{min-height:20px;font-size:12px;margin-top:11px;color:#556254;text-align:center}
+footer{margin:10px 5px;color:#afc8bd;font-size:12px}
+#clear{font-size:12px;color:#ffe6b7;background:none;border:0;padding:5px}
+@media(max-width:430px){main{margin-top:12px}section{padding-top:15px;padding-bottom:12px}header{letter-spacing:0}header small{font-size:11px}button{font-size:14px;padding:11px}footer{font-size:11px}}
+</style>
+<main>
+<header><h1>雨写到一半</h1><small>菜猫夜游记　/　窗边</small></header>
+<article>
+<canvas id="window" width="1240" height="620" role="img" aria-label="菜猫坐在书铺窗边听雨。每个字都会在玻璃上敲出一声。"></canvas>
+<section>
+<div class="meta">《菜猫的工资条》<i></i>窗边专座</div>
+<p id="cat"></p>
+<label for="words" id="rain"></label>
+<textarea rows="2" id="words" maxlength="36" spellcheck="false" autocomplete="off" placeholder="后半句归你。填什么，那晚就下什么。"></textarea>
+<div class="controls">
+<button id="play" disabled>听这场雨</button><button id="save" disabled>收藏明信片 ↓</button>
+</div>
+<div id="hint" aria-live="polite">一个字落一滴雨，逗号会让雨停一停。</div>
+</section>
+</article>
+<footer><span>字留在这扇窗里，关掉就散了。</span><button id="clear">换一句 ↺</button></footer>
+</main>
+<script>
+// 以脚底为原点，身高 100 个绘图单位。静态轮廓只解析一次。
+var drawCat = (() => {
+  const paths = new Map();
+  const circle = new Path2D();
+  circle.arc(0, 0, 1, 0, Math.PI * 2);
+  const ink = '#101934', fur = '#222942', dusk = '#414768';
+  const cream = '#fff5de', shade = '#d8d9e0', rim = '#ffdf96';
+  const mint = '#77e2be', jade = '#2a9f98', rose = '#f19a91';
+
+  return function drawCat(ctx, x, y, size, phase = 0, pose = 'idle') {
+    const win = pose === 'win', drop = pose === 'drop', miss = pose === 'miss';
+    const breath = Math.sin(phase * 2.35);
+    const bob = win ? Math.sin(phase * 11) : breath * .62;
+    const blink = Math.min(1, Math.abs((phase + 1.7) % 4.6 - 2.3) * 11);
+    const look = drop ? 2.75 : miss ? 1.9 : 1 + .35 * Math.sin(phase * 1.4);
+
+    function path(d, fill, stroke, width = 1.65) {
+      let p = paths.get(d);
+      if (!p) paths.set(d, p = new Path2D(d));
+      if (fill) { ctx.fillStyle = fill; ctx.fill(p); }
+      if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = width; ctx.stroke(p); }
+      return p;
+    }
+    function line(d, color = ink, width = 1.1) { path(d, null, color, width); }
+    function oval(cx, cy, rx, ry, color) {
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.scale(rx, ry);
+      ctx.fillStyle = color;
+      ctx.fill(circle);
+      ctx.restore();
+    }
+
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(size / 100, size / 100);
+    ctx.translate(0, -100);
+    ctx.lineCap = ctx.lineJoin = 'round';
+
+    // 蓬松的白尾尖，绕尾根摆动。
+    ctx.save();
+    ctx.translate(-25, 89);
+    ctx.rotate(.095 * Math.sin(phase * (win ? 8 : 2.2)) + (drop ? .16 : win ? .29 : 0));
+    ctx.translate(25, -89);
+    path('M-15 79Q-27 89-37 83C-48 77-44 68-38 69C-29 71-28 59-37 58C-54 55-62 80-46 91Q-33 100-14 92Z', fur, ink);
+    path('M-44 88Q-56 78-48 66Q-52 81-39 86Q-32 89-24 88Q-35 94-44 88', dusk);
+    path('M-42 73Q-45 68-48 70L-48 67L-52 69C-50 62-44 58-37 59C-31 60-31 69-38 68Q-42 68-42 73', cream);
+    line('M-45 62Q-40 58-36 61', rim, 1.45);
+    line('M-52 70Q-55 81-46 89', '#8b8192', 1);
+    line('M-42 81Q-39 85-34 85', '#af9880', 1);
+    ctx.restore();
+
+    // 坐姿、白肚皮与两只落地的小爪。
+    path('M-12 49C-23 60-28 70-26 86Q-25 98-8 97L17 97Q23 93 19 85L15 55Z', fur, ink);
+    path('M-6 58C-11 68-11 82-7 91Q-5 99 17 95Q21 93 18 85L13 59Z', shade);
+    path('M-6 62Q-10 76-1 85Q3 92 12 90Q20 88 16 81L12 59Z', cream);
+    path('M-26 87C-30 73-14 65-8 78Q-5 85-11 91L-3 94Q-24 101-26 87', fur);
+    line('M-26 87C-30 73-14 65-8 78Q-5 85-11 91', ink, 1.5);
+    path('M-25 85Q-26 74-16 74Q-22 76-23 81L-21 80Z', dusk);
+    line('M-25 80Q-24 76-20 75', '#bb9c84', 1.1);
+    path('M7 96Q5 87 16 88Q23 88 24 95Q24 99 19 99H11Q7 99 7 96Z', cream, ink);
+    path('M-14 95Q-14 89-5 89Q3 89 5 95Q6 99 1 99H-9Q-14 99-14 95Z', cream, ink);
+    line('M15 98Q15 95 17 94M20 98Q20 95 21 95M-4 98Q-4 95-2 94M1 98Q1 96 2 95', '#70616a', 1);
+
+    // 围巾打结处和随风掀起的两角。
+    ctx.save();
+    ctx.translate(-17, 56 + bob * .45);
+    ctx.rotate(.06 * Math.sin(phase * 3.7));
+    path('M1 0C-5-5-12-2-20-5C-18 2-11 6-3 4Q-11 5-14 12Q-5 13 2 4Z', mint, ink, 1.4);
+    line('M-13 0L-5 1M-8 9L-4 6', jade, 1);
+    oval(-1, 2, 4, 4, jade);
+    ctx.restore();
+    path('M-17 49Q-2 53 17 49L16 59Q15 64 7 71Q3 72-12 62Q-19 59-17 49Z', mint, ink);
+    path('M-15 53L15 52L15 58Q7 63-8 60L-16 56Z', jade);
+    line('M-10 61L4 68Q7 70 12 63', '#e6ffc9', 1);
+    oval(6, 64, 1.3, 1.3, '#ffdf7d');
+
+    // 头部绕颈部旋转，前爪不跟随。
+    ctx.save();
+    ctx.translate(drop ? 1.6 : 0, 52 + bob + (miss ? 1.7 : drop ? 1 : win ? -.8 : 0));
+    ctx.rotate(drop ? .095 : miss ? -.065 : win ? -.075 + .035 * bob : .015 * breath);
+    ctx.translate(0, -52);
+    const head = path('M-29 29Q-30 14-26 3Q-25-1-21 2L-9 11Q0 8 10 11L22 2Q25 0 26 4Q29 16 27 25Q32 31 31 38L34 41L30 42L32 45L28 45C24 56 5 58-9 56Q-23 55-29 47L-33 47L-31 43L-35 42L-31 38Q-32 34-29 29Z', cream, ink, 2);
+    ctx.save();
+    ctx.clip(head);
+    path('M-36 38Q-26 55 0 54Q23 54 33 40L28 60H-31Z', shade);
+    path('M-37 46Q-26 41-20 44C-9 48 2 44 2 34Q1 21 6 15C12 21 17 24 31 24V-2H-38Z', fur);
+    path('M-30 32Q-26 22-15 17L-20 17Q-9 10 2 11Q-22 10-30 22Z', dusk);
+    path('M17 15Q24 17 28 25L28 15L25 4Z', dusk);
+    path('M-25 21Q-26 13-24 6Q-18 9-14 15Q-20 16-25 21M15 13Q19 9 23 6Q25 14 24 20Q20 15 15 13', '#d68182', ink, 1.2);
+    path('M-24 18L-23 10L-19 14L-21 14L-19 15M19 13L23 9L22 12L23 15', '#ffb09a');
+    line('M-24 2L-10 12Q0 9 10 12L23 2Q26 1 27 18M27 25Q31 31 30 36', rim, 1.45);
+    line('M-28 24Q-29 14-26 5', '#999ab5', 1.35);
+    ctx.restore();
+
+    // 一枚小黄鱼发夹。
+    ctx.save();
+    ctx.translate(-19, 22);
+    ctx.rotate(-.43);
+    path('M-3 0L-7-3Q-8 0-7 3L-3 1Q1 7 7 0Q2-6-3 0Z', '#ffc555', ink, 1.2);
+    line('M-1-1Q1-2 3-1.7', '#fff1a8', 1);
+    oval(3.5, 0, .8, .8, ink);
+    ctx.restore();
+
+    function eye(cx, cy, scale, near) {
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.scale(scale, 1);
+      if (win || blink < .12) {
+        line(win ? 'M-6 2Q0-6 6 1' : 'M-7 0Q0 3 7 0', near ? rim : ink, 2.2);
+      } else {
+        ctx.scale(1, blink * (miss ? .6 : 1));
+        const lid = miss ? 'M-9-2Q1-5 8-4'
+          : near ? 'M-9-7Q-7-5-5-6Q1-7 8-4'
+          : 'M-8-4Q-2-7 5-6Q7-5 9-7';
+        ctx.save();
+        if (!drop) ctx.clip(path(lid + 'L10 11H-10Z'));
+        oval(0, 0, 8.2, 8.85, ink);
+        oval(0, .35, 6.95, 7.25, '#b2ce61');
+        path('M-6.8 0Q0 5 6.8 0Q6 7.6 0 7.6Q-6.2 7.6-6.8 0', '#f5e773');
+        oval(2.42, look - .9, 4.35, 5.95, ink);
+        oval(.28, look - 3.8, 1.82, 1.82, '#fffcee');
+        oval(4.45, look - .6, .77, .77, cream);
+        oval(-3.5, 4.35, .96, .68, '#fff8ac');
+        ctx.restore();
+        if (!drop) line(lid, ink, 1.8);
+      }
+      ctx.restore();
+    }
+    eye(-6.2, 33.8, 1.08, true);
+    eye(17.75, 33, .91, false);
+    line(miss ? 'M-10 24L-4 22' : 'M-9 22Q-6 21-4 23', '#e2c7a1', 1.25);
+    line(miss ? 'M13 23L18 25' : 'M13 24.6Q15 22.9 17 23.9', fur, 1.2);
+    oval(-14, 45.4, 4.25, 1.8, rose);
+    oval(24, 43.5, 3.5, 1.6, rose);
+    path('M5.2 41.1Q8 40 10.6 41Q11 42 8.3 44Q5 42.6 5.2 41Z', '#e88980', ink, 1.05);
+    if (win) {
+      path('M2 46Q6 47 8 44Q10 46 14 45Q13 52 9 52Q5 52 2 46Z', '#b64f5b', ink, 1.45);
+      path('M6 49Q9 47 12 49Q10 53 6 49', '#ffa392');
+    } else {
+      line(miss ? 'M4 48Q8 45 13 48' : 'M8.3 44Q6 49 1 46M8.3 44Q11 49 15 44.5', ink, 1.45);
+    }
+    const whiskers = 'M-17 42Q-27 38-39 38M-18 45Q-29 44-40 47M-17 48L-35 53M25 41L39 36M26 44L41 43M25 46L37 50';
+    line(whiskers, ink, 1.4);
+    line(whiskers, '#ffe7b5', .67);
+    ctx.restore();
+
+    // 握竿点位于 (21,70)，四种姿态共享。
+    path('M-12 66Q-15 77-2 80Q8 83 19 76L19 67L10 68Q-1 71-4 65', fur, ink);
+    path('M-10 68Q-6 76 5 75Q-9 80-10 68', dusk);
+    path('M10 69Q13 65 17 66Q21 60 25 65Q29 65 28 71Q27 76 22 77Q18 80 12 78Q14 73 10 69Z', cream, ink, 1.5);
+    line('M25 65Q22 65 21 68M28 70Q25 69 23 71M26 74Q23 73 22 75', '#786371', 1);
+    line('M16 68Q18 64 22 64', rim, 1.1);
+    ctx.restore();
+  };
+})();
+
+</script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const [old,reply]=["明晚记得把窗开一条缝，我要听雨。", "行，那我明晚把自己下得——"];
+$('cat').textContent='「'+old+'」';
+$('rain').textContent='雨说，'+reply;
+const canvas=$('window'), c=canvas.getContext('2d'), w=$('words');
+const quiet=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const many=n=>Array.from({length:n},(_,i)=>i),pi=Math.PI;
+let seed=413;
+const random=()=>((seed=(1664525*seed+1013904223)>>>0)/4294967296);
+const drops=many(85).map((i)=>[random()*680,random()*290,60+random()*144,random()*10+3]);
+const stars=many(40).map(i=>[random()*620,random()*92,random()*1.2+.3]);
+const town=many(20).map(i=>[i*34-15,122+random()*55,random()*23+26,random()]);
+const sheet=document.createElement('canvas');sheet.width=1240;sheet.height=620;
+const g=sheet.getContext('2d');g.scale(2,2);
+function rect(x,y,w,h,col){g.fillStyle=col;g.fillRect(x,y,w,h)}
+function circle(x,y,r,col){g.fillStyle=col;g.beginPath();g.arc(x,y,r,0,pi*2);g.fill()}
+function sky(){
+ const grd=g.createLinearGradient(0,0,0,246);
+ ['#0d2235','#254459','#397278','#b8cabb'].forEach((col,i)=>grd.addColorStop(i/3,col));rect(0,0,620,310,grd);
+ for(const [x,y,r] of stars)circle(x,y,r,'#bbe6df72');
+ const glow=g.createRadialGradient(483,67,15,483,67,86);glow.addColorStop(0,'#ffe5a976');glow.addColorStop(1,'#a5e6de00');rect(374,0,215,156,glow);
+ circle(483,67,26,'#ffe7a9');circle(472,58,24,'#416172');
+ town.forEach(([x,y,d,v])=>{
+   rect(x,y,d,90,'#173649');rect(x-2,y-4,d+4,6,'#102e41');
+   rect(x+8,y-10,4,7,'#132937');
+   for(let j=0;j<3;j++)for(let k=0;k<2;k++)
+     rect(x+5+k*12,y+7+j*15,5,9,random()<.38?(v<.45?'#e5bd7e':'#91babb'):'#234859');
+ });
+ rect(0,202,620,49,'#1e4b57');
+ for(let i=0;i<105;i++)rect(random()*620,205+random()*44,5+random()*35,1.5,random()<.1?'#ffcf7a99':'#82b2ba5c');
+ for(const x of [0,172,418,607]){rect(x-4,0,18,250,'#132331');rect(x-2,0,2,250,'#805543');rect(x+8,0,2,250,'#89583d')}
+ rect(0,239,620,17,'#0a202b');rect(0,243,620,5,'#895442');rect(0,248,620,62,'#5b3836');
+ rect(0,249,620,3,'#ce8e54');
+ for(let i=0;i<42;i++)rect(random()*620,253+random()*57,random()*95,1,'#d88e4d37');
+ const lamp=g.createRadialGradient(77,75,10,77,75,152);lamp.addColorStop(0,'#ffc478b5');lamp.addColorStop(1,'#ffb05200');rect(0,0,240,232,lamp);
+ rect(76,0,3,42,'#3a2a2d');circle(78,68,16,'#ffe8a3');
+ g.beginPath();g.moveTo(36,67);g.lineTo(59,35);g.lineTo(96,35);g.lineTo(120,67);g.closePath();g.fillStyle='#a4412e';g.fill();
+ rect(36,66,84,4,'#ffb445');rect(69,30,18,6,'#321e24');
+ for(const [x,y,len,col] of [[386,262,115,'#162734'],[399,245,97,'#925339'],[380,228,103,'#24484a']]){
+   rect(x,y,len,16,col);rect(x+4,y+3,len-13,10,'#f2d097');rect(x+6,y+8,len-20,1,'#a76f4d');rect(x+len-18,y-1,4,17,'#e8ae6b')
+ }
+ rect(411,233,8,26,'#af4830');
+ circle(126,261,17,'#fed194');circle(126,261,11,'#603d36');rect(75,243,46,36,'#f9dea8');
+ circle(98,261,6,'#964c38');rect(75,243,46,5,'#c18252');
+ rect(533,221,33,49,'#6a8a7c');rect(529,215,41,7,'#e4b266');
+ for(let i=0;i<8;i++){
+  g.save();g.translate(549,222);g.rotate((i-4)*.31);g.beginPath();g.ellipse(0,-27-i%2*6,6,28+i%2*6,0,0,pi*2);g.fillStyle=['#4c9085','#82b594','#336d6c'][i%3];g.fill();g.restore()
+ }
+}
+sky();
+let player=null,beats=[],offset=0,timer=0,touchUntil=0;
+function paint(t){
+ c.setTransform(2,0,0,2,0,0);
+ c.drawImage(sheet,0,0,620,310);
+ c.lineCap='round';c.lineWidth=1;
+ for(const [x,y,v,z] of drops){
+  const yy=(y+t*v)%244,xx=x-yy*.09;
+  if((xx<124&&yy<85)||(xx>490&&xx<605&&yy>150)||xx<16||xx>602||Math.abs(xx-175)<11||Math.abs(xx-421)<11)continue;
+  c.beginPath();c.strokeStyle='rgba(170,229,240,'+(.1+z*.018)+')';c.moveTo(xx,yy);c.lineTo(xx-z*.09,yy+z);c.stroke();
+ }
+ c.save();c.globalAlpha=.25;c.fillStyle='#06061c';c.beginPath();c.ellipse(289,280,97,10,0,0,2*pi);c.fill();c.restore();
+ drawCat(c,300,281,149,t,timer||touchUntil>performance.now()?'win':'idle');
+ for(let a=0;a<3;a++){
+  c.strokeStyle='#ffeabc50';c.lineWidth=2;c.beginPath();
+  for(let j=0;j<26;j++)c.lineTo(85+a*10+Math.cos(t*2+j*.18+a)*3,237-j);
+  c.stroke()
+ }
+ c.fillStyle='#fff7d7';c.textAlign='center';c.font='600 31px "Microsoft YaHei",sans-serif';
+ const elapsed=performance.now()-offset;
+ for(const b of beats){
+  const age=elapsed-b.at;
+  if(age<0||age>950)continue;
+  const dy=quiet?0:22*Math.pow(1-Math.min(age/420,1),2);
+  c.save();c.globalAlpha=Math.min(1,(950-age)/520);
+  c.shadowBlur=14;c.shadowColor='#79ffe4';c.fillText(b.s,b.x,84-dy);
+  c.beginPath();c.ellipse(b.x,95,4+age*.03,2+age*.008,0,0,pi*2);c.strokeStyle='#96eadb';c.stroke();c.restore()
+ }
+}
+let last=-100;
+function draw(now){if(now-last>32){paint(quiet?0:now/1000);last=now}if(!quiet||timer)requestAnimationFrame(draw)}
+requestAnimationFrame(draw);
+let shower=null;
+function rainBed(){
+ if(!player)return;
+ // One short loop of filtered local noise beneath the glass notes.
+ const buffer=player.createBuffer(1,player.sampleRate*3,player.sampleRate);
+ const wave=buffer.getChannelData(0);
+ for(let i=0;i<wave.length;i++)wave[i]=Math.random()*2-1;
+ const source=player.createBufferSource(),filter=player.createBiquadFilter(),level=player.createGain();
+ source.buffer=buffer;source.loop=true;filter.type='bandpass';filter.frequency.value=1750;filter.Q.value=.58;
+ level.gain.value=0;
+ source.connect(filter);filter.connect(level);level.connect(player.destination);
+ level.gain.setTargetAtTime(.048,player.currentTime,.14);
+ source.start();shower=()=>{
+  level.gain.setTargetAtTime(0,player.currentTime,.08);
+  source.stop(player.currentTime+.5);source.onended=()=>level.disconnect()
+ }
+}
+function ping(note){
+ if(!player)return;
+ const a=player.currentTime,vol=player.createGain();vol.connect(player.destination);
+ vol.gain.setValueAtTime(0,a);vol.gain.linearRampToValueAtTime(.11,a+.012);vol.gain.exponentialRampToValueAtTime(.0001,a+1.05);
+ const tone=player.createOscillator();
+ tone.type='sine';tone.frequency.setValueAtTime(note*1.26,a);tone.frequency.exponentialRampToValueAtTime(note,a+.046);
+ tone.connect(vol);tone.start(a);tone.stop(a+1.06);tone.onended=()=>vol.disconnect()
+}
+const help='一个字落一滴雨，逗号会让雨停一停。';
+function finish(){
+ clearTimeout(timer);if(shower){shower();shower=null}beats=[];timer=0;$('play').textContent='再听一遍';
+ $('hint').textContent=player?'雨停了。菜猫还没把窗关上。':'这台设备没有出声，雨点还会落在窗上。';
+ if(quiet){beats=[];paint(0)}
+}
+function tune(){
+ let at=90,i=0;
+ const notes=[293.66,329.63,369.99,440,493.88,587.33,659.25,739.99];
+ beats=[];
+ for(const s of w.value.trim()){
+  if(/[\p{P}\s]/u.test(s)){at+=190;continue}
+  const n=s.codePointAt(0)%notes.length;
+  beats.push({s,at,hz:notes[n],x:218+39*(i++%5)});at+=255+(n%3)*45
+ }
+ return at
+}
+function reset(){
+ if(timer)finish();beats=[];tune();
+ $('play').disabled=!beats.length;$('save').disabled=!beats.length;
+ $('play').textContent='听这场雨';$('hint').textContent=help;
+ beats=[];touchUntil=performance.now()+280
+}
+$('play').onclick=()=>{
+ if(timer){finish();return}
+ try{player??=new AudioContext();player.resume().catch(()=>{player=null})}catch(e){player=null}
+ rainBed();$('play').textContent='让雨停下';
+ const end=tune();offset=performance.now();let i=0;
+ function step(){
+  if(i===beats.length){timer=setTimeout(finish,950);return}
+  const b=beats[i++];ping(b.hz);
+  $('hint').textContent='♪  '+beats.slice(0,i).map(n=>n.s).join(' ');
+  timer=setTimeout(step,(beats[i]?.at??end)-b.at)
+ }
+ timer=setTimeout(step,beats[0].at);if(quiet)requestAnimationFrame(draw)
+};
+$('clear').onclick=()=>{w.value='';reset();w.focus()};
+w.addEventListener('input',reset);
+w.value='';reset();
+$('save').onclick=()=>{
+ const card=document.createElement('canvas');card.width=1240;card.height=1300;
+ const p=card.getContext('2d');p.scale(2,2);
+ p.fillStyle='#f9ebcc';p.fillRect(0,0,620,650);
+ const held=beats;beats=[];paint(1.8);p.drawImage(canvas,0,0,620,310);beats=held;
+ p.fillStyle='#92603c';p.font='17px "Microsoft YaHei",sans-serif';
+ p.fillText('菜 猫 夜 游 记    /    窗 边 专 座',44,356);
+ p.strokeStyle='#ab8d60';p.setLineDash([3,4]);p.beginPath();p.moveTo(44,373);p.lineTo(576,373);p.stroke();
+ p.fillStyle='#163942';p.font='23px "Microsoft YaHei",sans-serif';p.fillText('「'+old+'」',36,417);
+ p.fillText('雨说，'+reply,44,466);p.font='bold 26px "Microsoft YaHei",sans-serif';
+ let y=515,buf='';
+ for(const ch of w.value.trim().replace(/\s+/gu,' ')){
+  if(p.measureText(buf+ch).width>528){p.fillText(buf,44,y);buf='';y+=32}
+  buf+=ch
+ }
+ p.fillText(buf,44,y);p.fillStyle='#75553f';p.font='16px "Microsoft YaHei",sans-serif';p.textAlign='right';
+ p.fillText('——  菜猫与你，合写一场雨',576,618);
+ const a=document.createElement('a');a.download='菜猫与你-合写一场雨.png';a.href=card.toDataURL('image/png');a.click()
+};
+</script>
+<script>const invitationLine = "\u556a\u55d2\uff0c\u8df3\u4e0a\u4f1e\u5c16\uff0c\u518d\u5f39\u56de\u53bb\uff01", feeling = "bounce";
+// Extra mode in a local, explicitly invited edition of Rain. No player telemetry.
+(()=>{
+  const make=(tag,id,label='')=>{
+    const el=document.createElement(tag);
+    el.id=id; el.textContent=label; return el;
+  };
+  const css=make('style','duetStyle',
+    '#view{position:relative}#panes{position:absolute;inset:0 2% 25%;grid-template-columns:28% 41% 31%;display:grid}'+
+    '#panes[hidden]{display:none}.pane{background:none;border:0;position:relative;border-radius:0;padding:0}'+
+    '.pane:focus-visible{outline:2px dashed #fff7ca;outline-offset:-4px}'+
+    '.pane span{position:absolute;top:42%;left:50%;transform:translate(-50%,-50%);background:#102538e8;'+
+    'color:#fff4d5;border:1px solid #dbffec9c;font-size:clamp(16px,4vw,20px);border-radius:50%;'+
+    'width:2.35em;line-height:2.2em;box-shadow:0 1px 8px #05243780}'+
+    '.pane.lit{background:linear-gradient(transparent,#ffdc854d,transparent)}'+
+    '.pane.lit span{background:#ffe5a1;color:#162332;border:2px solid white;box-shadow:0 0 26px #ffdc89}'+
+    '.pane.echo span{background:#a2f5dc;color:#102435;box-shadow:0 0 22px #96ffed}'+
+    '#words[hidden]{display:none}#by{color:#785f40;font-size:12px;margin-top:6px;display:block;letter-spacing:.12em}'+
+    '#cat{font-size:clamp(13px,4.25vw,21px)}#words,#score{font-size:clamp(14px,4.5vw,18px)}'+
+    '#score{margin:4px 0 15px;padding:0 3px;line-height:33px;min-height:66px;overflow-wrap:anywhere;color:#796952}'+
+    '#played{color:#104845;background:#b6dbc0;border-radius:4px}'+
+    '#duet{flex:1}#play{flex:initial;background:transparent;color:#174949}'+
+    '.controls{gap:8px}.controls button{padding:11px 9px}#hint{font-size:13px}'+
+    '@media(max-width:360px){.controls button{font-size:12px;padding:11px 6px}.controls{gap:5px}}'
+  );
+  document.head.append(css);
+  const stage=make('div','view'), panes=make('div','panes');
+  canvas.before(stage); stage.append(canvas,panes); panes.hidden=true;
+  const labels=['左窗','中窗','右窗'];
+  const keys=labels.map((name,i)=>{
+    const el=make('button','pane'+i);
+    el.className='pane';el.append(make('span','tone'+i,i+1));
+    el.setAttribute('aria-label',name+'，数字 '+(i+1));el.setAttribute('aria-keyshortcuts',String(i+1));
+    el.onclick=()=>press(i);panes.append(el);return el;
+  });
+  const start=make('button','duet'), by=make('span','by'), score=make('div','score');
+  const played=make('span','played'),waiting=make('span','waiting');
+  $('play').before(start);$('rain').after(by); w.after(score);
+  score.append(played,waiting);score.hidden=true;
+  $('clear').textContent='还原接句 ↺';
+  document.querySelector('footer span').textContent='你的接句在这页里。随手改的字不会上传。';
+  const hint=$('hint');
+  const say=s=>{hint.textContent=s};
+  const ready='听菜猫敲一小段，照顺序点窗格，也能按 1、2、3。';
+  // No generated code, no model control over timers. Rehearse the same
+  // phrase in the listening and answering modes. Edits get the neutral beat.
+  const patterns={hush:[720], bounce:[590,330], pour:[355]};
+  const names={hush:'疏雨',bounce:'跳雨',pour:'急雨'};
+  const pattern=()=>w.value===invitationLine?patterns[feeling]:[480];
+  const pulse=i=>pattern()[i%pattern().length];
+  const originalTune=tune;
+  tune=()=>{
+    const endAt=originalTune();
+    if(!beats.length||w.value!==invitationLine)return endAt;
+    let at=beats[0].at;
+    beats.forEach((b,i)=>{
+      const span=(beats[i+1]?.at??endAt)-b.at;
+      b.at=at;
+      b.pause=span>=430;
+      at+=pulse(i)+(b.pause?240:0);
+    });
+    return at;
+  };
+  // Keep the original player's words intact. One code point per note,
+  // including intervening punctuation in the highlighted line.
+  let round=[],cursor=0,end=0,id=0,live=false,answering=false;
+  function mark(){
+    played.textContent=cursor?round[cursor-1].prefix:'';
+    waiting.textContent=w.value.slice(played.textContent.length);
+  }
+  function light(n,mode){
+    for(const [i,k] of keys.entries())k.className='pane'+(n===i?' '+mode:'');
+  }
+  function leave(done){
+    clearTimeout(id);answering=live=false;round=[];light(-1);
+    if(shower){shower();shower=null}
+    panes.hidden=score.hidden=true;w.hidden=false;$('play').disabled=false;
+    start.textContent=done?'再敲一回':'和菜猫对敲';
+    say(done?'整句都敲进来了。嘘，窗边那只猫在打呼噜。':ready);
+    touchUntil=performance.now()+950;
+    if(quiet)paint(0);
+  }
+  function listen(i){
+    light(-1);
+    if(i===end){
+      answering=true;
+      say('轮到你啦　'+round.slice(cursor,end).map(b=>b.lane+1).join('  ·  ')+'　'+cursor+' / '+round.length);
+      return;
+    }
+    const b=round[i];
+    light(b.lane,'lit');ping(b.hz);touchUntil=performance.now()+240;
+    id=setTimeout(()=>{
+      light(-1);
+      id=setTimeout(()=>listen(i+1),Math.round(pulse(i)*.32));
+    },Math.round(pulse(i)*.68));
+  }
+  // Only a few pauses of this playthrough, in RAM. No scoring or recording.
+  function reprise(i){
+    if(i>=round.length){leave(true);return}
+    const b=round[i];
+    say('听，菜猫学你敲了最后这几下。');
+    light(b.lane,'echo');ping(b.hz);touchUntil=performance.now()+230;
+    const gap=i+1<round.length?round[i+1].gap:520;
+    id=setTimeout(()=>{
+      light(-1);id=setTimeout(()=>reprise(i+1),70);
+    },gap-70);
+  }
+  function call(){
+    answering=false;light(-1);
+    if(cursor===round.length){reprise(Math.max(0,cursor-4));return}
+    // Start with a single tap. Let punctuation end a phrase early.
+    end=cursor+1;
+    const count=Math.min(cursor+1,3);
+    while(end<Math.min(cursor+count,round.length)
+          && !(round[end-1].pause??(round[end].at-round[end-1].at>=430)))end++;
+    say('菜猫先敲　♪　'+(end-cursor)+' 下');
+    id=setTimeout(()=>listen(cursor),260);
+  }
+  function press(i){
+    if(!answering)return;
+    const b=round[cursor];
+    clearTimeout(id);
+    if(i!==b.lane){
+      say('小爪印还在第 '+(b.lane+1)+' 扇窗，再敲一下？');
+      light(b.lane,'lit');return;
+    }
+    const t=performance.now();
+    // Waiting for Caimao's next cue isn't a pause played by the player.
+    b.gap=cursor&&round[cursor-1].phrase===end?Math.min(860,Math.max(160,t-round[cursor-1].hit)):600;
+    b.phrase=end;b.hit=t;
+    ping(b.hz);light(i,'echo');cursor++;mark();
+    if(cursor===end){
+      answering=false;
+      say(cursor===round.length?'雨把整句都收到了。':'接住了　'+cursor+' / '+round.length);
+      id=setTimeout(call,410);
+    }else{
+      say('还差　'+round.slice(cursor,end).map(n=>n.lane+1).join('  ·  ')+'　'+cursor+' / '+round.length);
+      id=setTimeout(()=>light(-1),210);
+    }
+  }
+  start.onclick=()=>{
+    if(live){leave(false);return}
+    if(timer)finish();
+    tune();
+    let tail=w.value;
+    round=beats.map(b=>{
+      tail=tail.slice(tail.indexOf(b.s)+b.s.length);
+      const lane=b.hz<399?0:b.hz<600?1:2;
+      return {...b,lane,prefix:w.value.slice(0,w.value.length-tail.length)};
+    });
+    beats=[];
+    if(!round.length)return;
+    round[round.length-1].prefix=w.value;
+    try{player??=new AudioContext();player.resume().catch(()=>{});rainBed()}catch{player=null}
+    start.textContent='先歇一会';$('play').disabled=true;
+    live=true;panes.hidden=score.hidden=false;w.hidden=true;cursor=0;mark();call();
+  };
+  document.addEventListener('keydown',event=>{
+    if(!live||event.repeat||event.ctrlKey||event.altKey||event.metaKey)return;
+    if(event.key==='Escape'){leave(false);return}
+    if(/^[123]$/.test(event.key))press(+event.key-1);
+  });
+  function refresh(){
+    by.textContent=w.value===invitationLine?'玩家接句　·　菜猫选了'+names[feeling]:'你的改写';
+    start.disabled=$('play').disabled;start.textContent='和菜猫对敲';say(ready)
+  }
+  $('clear').onclick=()=>{
+    if(live)leave(false);
+    w.value=invitationLine;reset();refresh();w.focus();w.select()
+  };
+  w.addEventListener('input',refresh);
+  w.value=invitationLine;reset();refresh();
+})();
+</script>
+</html>
