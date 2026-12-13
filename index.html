@@ -176,8 +176,8 @@ dialog::backdrop{background:#04161edf;backdrop-filter:blur(8px)}
   <div><small>深夜书铺　／　二楼</small><h1>菜猫的秘密房间</h1></div>
  </div>
  <div class="rack"><button class="primary" id="allWorks" disabled aria-haspopup="dialog">开门中…</button>
-  <button class="pill" id="clues" aria-label="切换房间提示" aria-pressed="true"><span>藏起提示</span></button>
-  <button class="pill" id="musicTop" aria-label="播放菜猫选的唱片"><span>放张唱片</span></button>
+  <button class="pill" id="clues" disabled data-wait aria-label="切换房间提示" aria-pressed="true"><span>藏起提示</span></button>
+  <button class="pill" id="musicTop" disabled data-wait aria-label="播放菜猫选的唱片"><span>放张唱片</span></button>
  </div>
 </header>
 <style>
@@ -203,7 +203,7 @@ dialog::backdrop{background:#04161edf;backdrop-filter:blur(8px)}
  <div id="shelves"></div>
  <p class="foot">我的工资条借你啦。记得给我留条小鱼干。</p>
 </dialog>
-<main>
+<main inert>
  <figure id="scene" aria-label="书铺阁楼，点击亮点探索">
    <picture><source media="(max-width:720px)" srcset="./attic-mobile.webp"><img id="attic" alt="一只戴薄荷绿围巾的黑白小猫，在阁楼里靠窗看店。桌上摊着金鱼绘本，墙上别着月亮的湿鞋。" src="./attic.webp" width="1536" height="1024"></picture>
    <div class="light"></div><canvas id="air" width="1152" height="768" aria-hidden="true"></canvas>
@@ -221,7 +221,7 @@ dialog::backdrop{background:#04161edf;backdrop-filter:blur(8px)}
    </div>
  </aside>
 </main>
-<div class="end"><button id="openShop">去看一晚店，带张票根回阁楼　↗</button><button id="openNotes">给金鱼续借　↗</button><button id="credits">房间里的故事从哪儿来</button></div>
+<div class="end"><button id="openShop" disabled data-wait>去看一晚店，带张票根回阁楼　↗</button><button id="openNotes" disabled data-wait>给金鱼续借　↗</button><button id="credits" disabled data-wait>房间里的故事从哪儿来</button></div>
 </div>
 <dialog id="finBook" aria-labelledby="finName">
   <div class="finHead">
@@ -1590,6 +1590,8 @@ for(const [key,title,note,artKey] of doors){
 }
 $('allWorks').onclick=()=>$('works').showModal();
 document.addEventListener('DOMContentLoaded',()=>{
+ document.querySelector('main').removeAttribute('inert');
+ document.querySelectorAll('[data-wait]').forEach(e=>{e.disabled=false;e.removeAttribute('data-wait')});
  $('allWorks').textContent='全部作品';
  $('allWorks').disabled=false;
 },{once:true});

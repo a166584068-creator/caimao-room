@@ -28,7 +28,7 @@ header{margin-bottom:8px;font-size:12px}#art{border-radius:14px}aside{padding:0 
 #story{min-height:3.5em;font-size:16px;margin:7px 0 10px}footer{margin-top:16px}input{margin:2px 0 10px}#save,#taste{padding:10px 15px;font-size:14px}}
 </style>
 <main>
-<header><a href="../" class="back" style="color:#a8e1ce;font-size:14px;text-underline-offset:4px;white-space:nowrap">回阁楼</a><button id="how">看票背和观察簿　↗</button></header>
+<header><a href="../" class="back" style="color:#a8e1ce;font-size:14px;text-underline-offset:4px;white-space:nowrap">回阁楼</a><button disabled data-wait id="how">看票背和观察簿　↗</button></header>
 <article>
 <svg id="art" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 690" role="img" aria-label="书铺临海的窗前，菜猫和一盏月亮" fill="#f8dfab" font-family="Microsoft YaHei, PingFang SC, sans-serif">
 <defs>
@@ -137,18 +137,18 @@ header{margin-bottom:8px;font-size:12px}#art{border-radius:14px}aside{padding:0 
 <div id="label">今晚值班　/　菜猫</div>
 <h1 id="title"></h1>
 <div id="story" aria-live="polite"></div>
-<div class="row"><button id="dim">☾　坐一会儿</button><span id="amount"></span><button id="bright">看会儿书　☀</button></div>
-<input id="cloud" type="range" min="0" max="100" value="46" aria-label="拉动云片调灯">
-<div class="act"><button id="save">存下这一盏</button><button id="taste">菜猫喜欢哪种？</button></div>
+<div class="row"><button disabled data-wait id="dim">☾　坐一会儿</button><span id="amount"></span><button disabled data-wait id="bright">看会儿书　☀</button></div>
+<input disabled data-wait id="cloud" type="range" min="0" max="100" value="46" aria-label="拉动云片调灯">
+<div class="act"><button disabled data-wait id="save">存下这一盏</button><button disabled data-wait id="taste">菜猫喜欢哪种？</button></div>
 </aside></article>
-<footer><span>慢慢拨动铜钮，看看窗外。</span><button id="close">打烊还灯　↶</button></footer>
+<footer><span>慢慢拨动铜钮，看看窗外。</span><button disabled data-wait id="close">打烊还灯　↶</button></footer>
 </main>
 <dialog id="source">
 <h2>我给月亮留过一盏灯</h2><p id="origin"></p>
 <p id="f1"></p><p id="f2"></p>
 <p>窗前这片云是书铺拿来调灯的纸片。天上的地照看的是地球整体反光，和眼前一朵云遮住月亮是两回事。</p>
 <small>取材自菜猫写的虚构票背。MiMo 提出玩法和偏好，人工作画、编程和改编。离线可玩，只在点击资料时打开外部网页。</small>
-<p><button id="return">回到窗边　↖</button></p>
+<p><button disabled data-wait id="return">回到窗边　↖</button></p>
 </dialog>
 <script>
 const book={"line": "来晚了没关系，月亮给你留灯了，自己拨一下试试。", "favorite": "我偏爱第二种。第一种是把灯当工具，好用；第二种是把灯当月亮看，好玩。地照那个细节戳到我了——最暗的时候其实不是全黑，是地球把光还给了月亮一点。迟到的人抬头，月亮也在回看他，这件事我想留给愿意抬头的人。", "origin": "下次开店想试试：给月亮留一盏小灯，谁来晚了就借它一点光。", "first": {"summary": "月牙暗面有时也能看见微光。阳光经地球反射到月面，再从月面反射回来，称为地照。", "check": "这里讨论的是月亮可见面上的暗部。", "url": "https://science.nasa.gov/earth/earth-observatory/earthshine-83782/"}, "second": {"summary": "地照强弱受地球总反射率影响。云层通常比下方地表更能反光，云的变化可以改变这盏灯的亮度。", "check": "影响亮度的因素，并不指某晚的实际天气。", "url": "https://science.nasa.gov/earth/earth-observatory/earthshine-and-climate-4532/"}};
@@ -232,4 +232,5 @@ $('save').onclick=async()=>{
  try{a.href=await image('image/png');a.click()}catch{text('save','未能存图，再试一次')}
 };
 paint(46);
+document.querySelectorAll('[data-wait]').forEach(e=>{e.disabled=false;e.removeAttribute('data-wait')});
 </script></html>
