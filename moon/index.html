@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src blob: data:; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'">
+<title>月亮借光铺 · 菜猫的夜班</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 25% 25%,#1f464e,#101f31 58%,#0a1422);color:#ffedc4;font:16px/1.72 "Microsoft YaHei","PingFang SC",sans-serif;display:grid;place-items:center;min-height:100svh;padding:30px 20px}main{max-width:1200px;width:100%}
+header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}header{margin:0 0 20px;color:#d0c395;letter-spacing:3px;font-size:14px}
+button{font:inherit;color:inherit;background:transparent;border:0;padding:8px 0;cursor:pointer;touch-action:manipulation}
+button:hover{filter:brightness(1.15);text-decoration:underline;text-underline-offset:5px}button:focus-visible,input:focus-visible{outline:3px solid #f6ca8c;outline-offset:5px}
+article{display:grid;grid-template-columns:minmax(0,1.82fr) minmax(300px,1fr);gap:clamp(24px,4vw,60px);align-items:center}
+#art{cursor:pointer;display:block;width:100%;border-radius:25px;box-shadow:0 17px 54px #0006;overflow:hidden}
+#kitten,#shade,#visitor,#steam,#stars{transition:opacity .35s}#steam{animation:sigh 4s ease-in-out infinite alternate}#stars{animation:sigh 6s ease-in-out infinite alternate}
+@keyframes sigh{to{opacity:.45;translate:0 -5px}}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+#label{color:#eeb26f;letter-spacing:3px;font-size:14px}h1{font:600 clamp(27px,3vw,38px)/1.5 SimSun,serif;letter-spacing:3px;margin:12px 0}
+#story{color:#ffedcb;font-size:18px;min-height:5.4em;line-height:1.8;margin:10px 0 12px}
+#dim,#bright{color:#9dd6c7;font-size:14px}
+#amount{font-size:14px;color:#eec989}
+input{display:block;width:100%;height:42px;cursor:ew-resize;margin:3px 0 16px;appearance:none;background:transparent}
+input::-webkit-slider-runnable-track{height:7px;border-radius:6px;background:linear-gradient(90deg,#3e6f81,#ffcd83)}
+input::-webkit-slider-thumb{appearance:none;width:36px;height:36px;margin-top:-15px;border-radius:50%;background:radial-gradient(circle at 42% 30%,#fff7cb,#f8ba69 55%,#9a5824);border:4px double #72431d;box-shadow:0 0 23px #ffbd6a77}
+input::-moz-range-track{height:7px;border-radius:6px;background:linear-gradient(90deg,#3e6f81,#ffcd83)}input::-moz-range-thumb{background:#ffd28a;border-radius:50%;width:26px;height:26px}
+.act{display:flex;gap:10px;flex-wrap:wrap}#save,#taste{padding:10px 20px;font-size:15px;border-radius:40px;background:#ffdc9f;color:#202c37;font-weight:bold}
+#taste{color:#bfe9d9;background:#1f383f;border:1px solid #6eaea0}
+footer{font-size:14px;color:#acbfc5;border-top:1px solid #42707777;margin-top:26px;padding-top:9px}
+dialog{border:1px solid #c89f60;background:#ffefc9;color:#183240;max-width:min(540px,92vw);max-height:87svh;border-radius:20px;padding:22px 28px}dialog::backdrop{background:#071423dc}dialog h2{margin:4px 0}dialog button{color:#21615f;font-weight:bold}a{color:#256b71}
+@media(max-width:800px){body{padding:13px 15px}main{max-width:548px}article{grid-template-columns:1fr;gap:20px}
+header{margin-bottom:8px;font-size:12px}#art{border-radius:14px}aside{padding:0 5px}h1{margin:3px 0;font-size:27px}
+#story{min-height:3.5em;font-size:16px;margin:7px 0 10px}footer{margin-top:16px}input{margin:2px 0 10px}#save,#taste{padding:10px 15px;font-size:14px}}
+</style>
+<main>
+<header><a href="../" class="back" style="color:#a8e1ce;font-size:14px;text-underline-offset:4px;white-space:nowrap">回阁楼</a><button id="how">看票背和观察簿　↗</button></header>
+<article>
+<svg id="art" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 690" role="img" aria-label="书铺临海的窗前，菜猫和一盏月亮" fill="#f8dfab" font-family="Microsoft YaHei, PingFang SC, sans-serif">
+<defs>
+ <linearGradient id="sky" x2="0.28" y2="1"><stop stop-color="#07132b"/><stop offset=".49" stop-color="#153752"/><stop offset=".77" stop-color="#407578"/><stop offset="1" stop-color="#e7b471"/></linearGradient>
+ <linearGradient id="water" x2="0" y2="1"><stop stop-color="#45838a"/><stop offset="1" stop-color="#0d2b48"/></linearGradient>
+ <linearGradient id="paper" x2=".22" y2="1"><stop stop-color="#fff2ca"/><stop offset="1" stop-color="#ba8762"/></linearGradient>
+ <linearGradient id="cat" x2=".15" y2=".95"><stop stop-color="#263345"/><stop offset="1" stop-color="#091a2d"/></linearGradient>
+ <radialGradient id="ember"><stop stop-color="#ffe09f"/><stop offset=".53" stop-color="#f9cc89" stop-opacity=".27"/><stop offset="1" stop-color="#ffd380" stop-opacity="0"/></radialGradient>
+ <radialGradient id="disk" cx=".72" cy=".32" r=".83"><stop stop-color="#fff4cf"/><stop offset=".72" stop-color="#ecc17c"/><stop offset="1" stop-color="#af6745"/></radialGradient>
+ <linearGradient id="glass" x1="0" y1="0" x2=".7" y2="1"><stop stop-color="#ffecbc"/><stop offset="1" stop-color="#88bcb5"/></linearGradient>
+ <linearGradient id="haze" x2="0" y2="1"><stop stop-color="#bfcbb6"/><stop offset="1" stop-color="#3c6771"/></linearGradient>
+ <linearGradient id="wood" x2=".1" y2="1"><stop stop-color="#804330"/><stop offset="1" stop-color="#38272d"/></linearGradient>
+ <path id="star" d="M0 -9Q1 -1 7 0Q1 1 0 9Q-1 1 -7 0Q-1 -1 0 -9"/>
+ <path id="mist" d="M0 42Q4 26 42 29Q56 7 85 18Q112 -14 144 12Q170 -4 202 24Q244 13 251 35L308 42Q179 52 0 42"/>
+ <path id="boat" d="M-15 0H23L14 7H-6ZM0 -2V-27Q13 -15 13 -2Z"/>
+ <clipPath id="limb"><circle cx="0" cy="0" r="142"/></clipPath>
+ <pattern id="grain" width="11" height="9" patternUnits="userSpaceOnUse"><path d="M1 1l1 1m6 3h.5" stroke="#ffe8aa" stroke-width=".9" opacity=".44"/></pattern>
+</defs>
+<rect width="900" height="690" fill="url(#sky)"/>
+<g id="stars" fill="#fff2b9"/>
+<g transform="translate(52 46)">
+ <path d="M4 27H38M12 27V10L21 1L30 10V27M18 27V18H24V27M2 11L21 -3L40 11" stroke="#fac37b" stroke-width="2" fill="none"/>
+ <text x="55" y="22" letter-spacing="4" font-size="21">深夜书铺</text>
+</g>
+<text x="49" y="135" font-family="SimSun,serif" letter-spacing="7" font-size="47" font-weight="bold">月亮借光铺</text>
+<text id="tag" x="52" y="175" font-size="21" fill="#efc489" letter-spacing="3">一盏，借到天亮</text>
+<g transform="translate(547 240)">
+ <circle id="aura" fill="url(#ember)" r="288" opacity=".5"/>
+ <g fill="none" stroke="#f1c895">
+  <circle r="184" opacity=".41"/><circle r="198" stroke-width="8" stroke-dasharray="1 13.8" opacity=".51"/>
+  <circle r="168" stroke-dasharray="3 6" opacity=".65"/>
+  <path d="M-218 0h42M0 -211v35M178 0h40M0 174v37"/>
+ </g>
+ <g fill="#f4c076"><use href="#star" y="-183"/><use href="#star" x="-184"/><use href="#star" x="184"/><use href="#star" y="184"/></g>
+ <circle r="142" fill="#143454" stroke="#d8bb8f" stroke-width="2.6"/>
+ <circle id="bounce" r="142" fill="url(#glass)" opacity=".19"/>
+ <g clip-path="url(#limb)">
+  <path d="M-41 -139A142 142 0 1 1 -41 139C89 116 102 -106 -41 -139" fill="url(#disk)"/>
+  <g opacity=".14" fill="#24445a"><circle r="32" cx="-65" cy="-53"/><circle r="19" cx="-23" cy="-33"/><circle r="25" cx="17" cy="77"/><circle r="12" cx="-75" cy="43"/><circle r="18" cx="92" cy="-71"/><circle r="11" cx="111" cy="25"/><circle r="21" cx="-6" cy="-109"/><circle r="9" cx="64" cy="74"/></g>
+  <rect x="-147" y="-147" width="294" height="294" fill="url(#grain)" opacity=".24"/>
+ </g>
+ <g id="moonEye" stroke="#75502c" stroke-width="3.5" stroke-linecap="round" fill="none">
+  <path d="M85 -8q8 10 17 0M85 -8l-4 -1"/><path d="M78 16q6 3 10 -1"/>
+ </g>
+ <g id="shade" transform="translate(-180 24)" stroke="#b5c5b0" stroke-width="1" fill="url(#haze)">
+  <use href="#mist"/><path d="M-35 55H144M175 56h117M84 65H221" stroke-width="2.5" stroke-linecap="round"/>
+ </g>
+</g>
+<g fill="url(#haze)" opacity=".53"><use href="#mist" x="42" y="275"/><use href="#mist" x="740" y="326"/></g>
+<path fill="#235065" d="M0 365L60 353L146 376L209 360L302 403L380 414L492 453L584 456L688 425L762 403L868 343L900 349V521H0Z"/>
+<path fill="#132f42" d="M0 423L138 386L270 431L335 424L432 459L587 479L732 435L835 419L900 370V497H0Z"/>
+<g id="village"/>
+<path fill="url(#water)" d="M0 467H900V640H0Z"/>
+<g id="wake" stroke="#afd7c4" stroke-linecap="round"/>
+<g id="pathOfLight" fill="none" stroke="#ffdf90" stroke-linecap="round"/>
+<g transform="translate(393 490)" fill="#152938"><use href="#boat"/><circle cy="-27" r="3.5" fill="#ffd582"/></g>
+<g id="visitor" transform="translate(485 496) scale(1.37)" fill="#ffb461">
+ <path d="M-16 1Q-4 -17 18 -1Q2 17 -16 1L-29 -9Q-23 0 -29 10Z"/><circle cx="9" cy="-2" r="2.2" fill="#183b4a"/>
+ <path d="M16 10q7 -4 22 -1M-20 10h-16" fill="none" stroke="#ffcd81" stroke-width="2"/>
+</g>
+<path d="M0 572L900 551V690H0Z" fill="url(#wood)"/>
+<g fill="none" stroke="#bd7550" stroke-width="2"><path d="M0 572L900 551M0 596L900 575M0 650L900 629M0 667L900 646"/><path d="M0 628Q112 609 226 630L526 604" opacity=".55"/></g>
+<g id="paperLight"><ellipse cx="360" cy="584" rx="380" ry="128" fill="url(#ember)"/></g>
+<g transform="translate(400 589) rotate(-4)">
+ <path d="M-99 17L-66 -28L105 -33L142 30L-95 41Z" fill="#472636" opacity=".72"/>
+ <path d="M-110 29L-72 -54Q-23 -65 16 -42Q47 -64 115 -50L133 31Q56 21 12 39Q-49 17 -110 29Z" stroke="#a15c38" stroke-width="8" fill="#b08751"/>
+ <path d="M-107 18L-71 -56Q-27 -68 16 -46L12 30Q-40 9 -107 18Z" fill="url(#paper)"/>
+ <path d="M16 -46Q62 -69 115 -56L128 19Q57 7 12 30Z" fill="url(#paper)"/>
+ <path d="M37 21L38 49L47 40L56 45L54 16" fill="#ad4330"/>
+ <path d="M-57 -38Q-25 -44 -4 -33M-66 -25Q-25 -32 -6 -19M-71 -11Q-37 -18 -9 -7M-74 1Q-48 -5 -21 2" stroke="#854735" stroke-width="3" opacity=".68" fill="none"/>
+ <text id="pageInk" x="30" y="-9" fill="#653928" font-size="19" font-weight="bold" transform="rotate(-5)">借到天亮</text>
+</g>
+<g transform="translate(629 582)">
+ <ellipse rx="46" ry="12" fill="#9b6950" stroke="#e0a565" stroke-width="3"/>
+ <path d="M25 -34Q61 -43 43 -18Q39 -12 26 -12" stroke="#ffdfa0" stroke-width="7" fill="none"/>
+ <path d="M-29 -47Q-27 10 0 2Q32 0 30 -47Z" fill="#ead39d"/>
+ <ellipse rx="30" ry="9" cy="-46" fill="#903d22" stroke="#ffeac1" stroke-width="3"/>
+ <path id="steam" d="M-9 -63Q-23 -76 -7 -90T-7 -122M10 -64Q-2 -73 10 -90" fill="none" stroke="#fff3cb" stroke-width="3.5" opacity=".63" stroke-linecap="round"/>
+</g>
+<g transform="translate(176 499)" stroke-linejoin="round" stroke-linecap="round">
+ <path d="M53 77Q123 149 -6 148Q-128 139 -94 78Q-82 60 -61 75" fill="none" stroke="#111c2c" stroke-width="34"/>
+ <path d="M-90 74Q-79 64 -61 75" fill="none" stroke="#fff1cc" stroke-width="33"/>
+ <path d="M-80 61Q-70 -32 -47 -62L57 -51Q95 8 87 80C79 135 -104 136 -80 61Z" fill="url(#cat)" stroke="#0b2032" stroke-width="4"/>
+ <path d="M57 -29Q88 14 86 69Q65 42 55 29L38 -15" fill="#e7cc9e"/>
+ <g id="kitten">
+  <path d="M-77 -80L-78 -175L-26 -139Q10 -152 50 -133L94 -162L85 -92Q105 -25 7 -25Q-80 -24 -77 -80Z" fill="url(#cat)" stroke="#e5b773" stroke-width="3.5"/>
+  <path d="M56 -129L88 -152L80 -98Z" fill="#975446"/>
+  <path d="M52 -127Q60 -79 90 -83Q97 -47 43 -38L18 -42Q61 -73 52 -127" fill="#ffebbb"/>
+  <path d="M73 -76l20 1M74 -70l25 6" stroke="#ffe6ac" stroke-width="2.5"/>
+  <path d="M68 -95q6 7 12 0" stroke="#102234" stroke-width="4" fill="none"/>
+ </g>
+ <path d="M-55 -48Q6 -30 68 -45L73 -23Q23 2 -62 -21Z" fill="#57a68c" stroke="#315b60" stroke-width="3"/>
+ <path d="M-28 -26Q-31 24 -77 41L-78 17L-91 10Q-46 7 -43 -35Z" fill="#70c4a4"/>
+ <circle cx="-28" cy="-20" r="11" fill="url(#disk)" stroke="#78452f" stroke-width="2"/>
+</g>
+<g fill="none" stroke="#9b603e"><path d="M842 0V690M855 0V690M892 0V690M842 467L895 493" stroke-width="16"/><path d="M858 0L897 0V690L858 690Z" fill="url(#wood)" stroke-width="3"/></g>
+<g id="blind" fill="#214044" stroke="#569385" stroke-width="2.2">
+ <path d="M900 0H761Q756 236 856 360Q797 468 795 599L900 655Z"/><path d="M818 0Q810 164 864 335M820 583Q826 467 871 389M875 0L881 275" fill="none"/>
+ <path d="M844 340L900 333V359L844 368Z" fill="#efa755" stroke="#95614c"/>
+ <path d="M859 358Q827 383 813 454" fill="none" stroke="#efbd6f" stroke-width="5"/>
+ <path d="M813 440Q800 455 798 482L831 478Q831 453 813 440" fill="#d59147" stroke="#f5c469"/>
+</g>
+<rect x="13" y="13" width="874" height="664" rx="19" stroke="#f6c78c" stroke-width="1.7" fill="none" opacity=".7"/>
+</svg>
+<aside>
+<div id="label">今晚值班　/　菜猫</div>
+<h1 id="title"></h1>
+<div id="story" aria-live="polite"></div>
+<div class="row"><button id="dim">☾　坐一会儿</button><span id="amount"></span><button id="bright">看会儿书　☀</button></div>
+<input id="cloud" type="range" min="0" max="100" value="46" aria-label="拉动云片调灯">
+<div class="act"><button id="save">存下这一盏</button><button id="taste">菜猫喜欢哪种？</button></div>
+</aside></article>
+<footer><span>慢慢拨动铜钮，看看窗外。</span><button id="close">打烊还灯　↶</button></footer>
+</main>
+<dialog id="source">
+<h2>我给月亮留过一盏灯</h2><p id="origin"></p>
+<p id="f1"></p><p id="f2"></p>
+<p>窗前这片云是书铺拿来调灯的纸片。天上的地照看的是地球整体反光，和眼前一朵云遮住月亮是两回事。</p>
+<small>取材自菜猫写的虚构票背。MiMo 提出玩法和偏好，人工作画、编程和改编。离线可玩，只在点击资料时打开外部网页。</small>
+<p><button id="return">回到窗边　↖</button></p>
+</dialog>
+<script>
+const book={"line": "来晚了没关系，月亮给你留灯了，自己拨一下试试。", "favorite": "我偏爱第二种。第一种是把灯当工具，好用；第二种是把灯当月亮看，好玩。地照那个细节戳到我了——最暗的时候其实不是全黑，是地球把光还给了月亮一点。迟到的人抬头，月亮也在回看他，这件事我想留给愿意抬头的人。", "origin": "下次开店想试试：给月亮留一盏小灯，谁来晚了就借它一点光。", "first": {"summary": "月牙暗面有时也能看见微光。阳光经地球反射到月面，再从月面反射回来，称为地照。", "check": "这里讨论的是月亮可见面上的暗部。", "url": "https://science.nasa.gov/earth/earth-observatory/earthshine-83782/"}, "second": {"summary": "地照强弱受地球总反射率影响。云层通常比下方地表更能反光，云的变化可以改变这盏灯的亮度。", "check": "影响亮度的因素，并不指某晚的实际天气。", "url": "https://science.nasa.gov/earth/earth-observatory/earthshine-and-climate-4532/"}};
+const $=id=>document.getElementById(id);
+const ns=$('art').namespaceURI;
+function add(id,tag,attrs){
+ const child=document.createElementNS(ns,tag);
+ for(const [k,v] of Object.entries(attrs))child.setAttribute(k,v);
+ $(id).appendChild(child);
+}
+let seed=14028;
+const random=()=>((seed=seed*16807%2147483647)/2147483647);
+for(let i=0;i<238;i++){
+ const x=random()*850+24,y=random()*410+24;
+ if(x<327&&y<195) continue;
+ if(i%15===0)add('stars','use',{href:'#star',x,y});
+ else add('stars','circle',{cx:x,cy:y,r:.5+2*random(),opacity:.35+.65*random()})
+}
+for(let i=0;i<100;i++){
+ const x=20+820*random(),w=6+17*random(),h=5+random()*(Math.abs((x-510)/5)+6)*.51;
+ add('village','rect',{x,y:468-h,width:w,height:h,fill:i%2?'#122a3e':'#153447'});
+ if(h>12)add('village','rect',{x:x+3,y:473-h,width:3,height:4,fill:'#f3bd73'})
+}
+for(let i=0;i<140;i++){
+ const x=random()*850,y=469+random()*90;
+ add('wake','path',{d:'M'+x+' '+y+'h'+(random()*35+4),'stroke-width':1+random()*2,opacity:random()*.6})
+}
+for(let i=0;i<64;i++){
+ const x=552+(random()-.5)*(30+i*1.9),y=470+i*1.27;
+ add('pathOfLight','path',{d:'M'+x+' '+y+'h'+(random()*29+5),'stroke-width':1+random()*3,opacity:.4+.55*random()})
+}
+const text=(id,s)=>$(id).textContent=s;
+text('origin',book.origin);
+for(const [id,k] of [['f1','first'],['f2','second']]){
+ const a=document.createElement('a');a.href=book[k].url;a.target='_blank';a.rel='noopener noreferrer';a.textContent='NASA ↗';
+ $(id).append(book[k].summary+'　',a);
+}
+const att=(id,k,v)=>$(id).setAttribute(k,v);
+const show=(id,n)=>att(id,'opacity',n);
+const light=$('cloud');
+let state='moon';
+const edition={
+ moon:['灯给你留着','一盏，借到天亮',book.line],
+ low:['借一会儿安静','让书合一会儿','书先搁这儿。看水里，金鱼也来借光了。'],
+ high:['借一页夜色','第二行也亮了','我替你压着书角。看慢点，今晚打烊归我说了算。'],
+ choose:['我选暗一点','月亮回过头了','亮的时候我在看书，暗下来，我才舍得抬头看月亮。'],
+ home:['收工了','留一线给晚归的人','灯还了，最后那点光我没收。你踩着它回去。']
+};
+function paint(value,mode){
+ const v=value/100;
+ light.value=value;
+ state=mode||(value<=30?'low':value>=68?'high':'moon');
+ const [title,tag,story]=edition[state];
+ text('title',title);text('story',story);text('tag',tag);
+ text('amount',value+'%');text('close',state==='home'?'再开一晚　↺':'打烊还灯　↶');
+ show('aura',.17+v*.8);show('bounce',.065+.77*v);show('pathOfLight',.22+v*.78);
+ show('paperLight',.04+v*.96);show('pageInk',v*v);show('visitor',state==='home'?0:Math.max(0,Math.min(1,1.72-v*4.2)));
+ att('kitten','transform','rotate('+(v*25-13)+' 0 -37)');
+ att('shade','transform','translate('+(-125+v*298)+' '+(34+v*33)+') scale(.88)');
+ $('art').setAttribute('aria-label',title+'。'+story)
+}
+$('art').onclick=()=>paint(Number(light.value)>30?12:91);
+$('dim').onclick=()=>paint(12);
+$('bright').onclick=()=>paint(91);
+light.oninput=()=>paint(Number(light.value));
+$('taste').onclick=()=>paint(19,'choose');
+$('close').onclick=()=>state==='home'?paint(46):paint(0,'home');
+$('how').onclick=()=>$('source').showModal();
+$('return').onclick=()=>$('source').close();
+async function image(type){
+ const art=$('art').cloneNode(true),c=document.createElement('canvas');
+ art.setAttribute('width',c.width=1200);art.setAttribute('height',c.height=920);
+ const url=URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(art)],{type:'image/svg+xml;charset=utf-8'}));
+ try{
+  const img=new Image();img.src=url;await img.decode();c.getContext('2d').drawImage(img,0,0);
+  return c.toDataURL(type,.90)
+ }finally{URL.revokeObjectURL(url)}
+}
+$('save').onclick=async()=>{
+ const a=document.createElement('a');a.download='月亮借光铺·'+$('title').textContent+'.png';
+ try{a.href=await image('image/png');a.click()}catch{text('save','未能存图，再试一次')}
+};
+paint(46);
+</script></html>
