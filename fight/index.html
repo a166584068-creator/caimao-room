@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; connect-src https://api.github.com https://raw.githubusercontent.com; base-uri 'none'">
+<title>菜猫格斗 · 屋顶擂台</title>
+<style>
+*{box-sizing:border-box;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+body{margin:0;color:#fff4d6;background:#0d0b24;font:700 16px/1.35 'Microsoft YaHei',system-ui,sans-serif;overflow:hidden}
+main,canvas{position:fixed;inset:0;width:100%;height:100%}main{display:flex;flex-direction:column;justify-content:space-between;padding:max(3vh,env(safe-area-inset-top)) 4vw max(3vh,env(safe-area-inset-bottom))}
+header,footer,aside{display:flex;justify-content:space-between;align-items:center;gap:2vw}
+.player{flex:1;min-width:0;filter:drop-shadow(0 3px 2px #14091d88)}.player:last-child{text-align:right}
+.name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:clamp(13px,2vw,22px)}
+b{font:italic 900 14px system-ui;color:#ffaf58;margin-right:.6em}.blue b{color:#74edff;margin:0 0 0 .6em}
+.life{height:clamp(13px,2.1vw,22px);padding:2px;border:2px solid #fff4d6;transform:skew(-13deg);background:#321738;margin:5px 2px}
+.life i,.guard i{display:block;width:100%;height:100%;background:linear-gradient(90deg,#ff5546,#ffdf71);transition:width .12s}
+.blue i{float:right;background:linear-gradient(90deg,#77fbff,#4385ff)}.guard{height:4px;width:74%;background:#17062f99;margin:6px 1px}.blue .guard{margin-left:auto}.guard i{background:#fff4d6}
+#clock{font:italic 1000 clamp(28px,5vw,58px) system-ui;text-shadow:0 4px #e55a56}
+section{position:absolute;top:32%;left:4%;right:4%;text-align:center;transform:translateY(-50%);text-shadow:0 2px 6px #0c053d}
+h1{font-size:clamp(32px,min(8vw,10vh),94px);font-weight:1000;font-style:italic;letter-spacing:.035em;margin:0 auto 12px;text-shadow:0 .05em #ff6853,0 .11em #581a5a,0 .17em .38em #17032a}
+p{font-size:clamp(13px,1.7vw,20px);margin:10px auto 18px;max-width:32em;text-wrap:balance}button{border:none;cursor:pointer;color:inherit;font:inherit}
+#start{border-radius:10px;color:#381535;font-size:clamp(17px,2vw,22px);background:#ffdb78;box-shadow:inset 0 3px #fff9cb,0 5px #e35c44,0 8px 24px #350a33bb;padding:10px 34px;transform:skew(-9deg);letter-spacing:.08em}
+footer button{border-radius:25%;box-shadow:0 4px #05051e,inset 0 0 0 2px #ffffff39;background:#39365b;color:white;font:900 clamp(18px,3vw,28px) system-ui;width:clamp(52px,min(16vw,14vh),96px);aspect-ratio:1}
+#hit,#block{border-radius:50%;background:#c63c39}#block{background:#2851a1}
+button small{display:block;font-size:11px;opacity:.78;letter-spacing:.08em}
+button:active,.on{filter:brightness(1.38);translate:0 3px}
+#pause{border-radius:50%;background:#1b14347d;border:1px solid #ffffff50;width:36px;height:36px}
+#hint{pointer-events:none;position:absolute;bottom:21%;width:100%;left:0;text-align:center;letter-spacing:.06em;font-size:clamp(11px,1.4vw,16px);color:#fff3cf;text-shadow:0 1px 3px #10061e}
+@media(max-height:530px){p{margin:0 auto 7px}h1{margin:0 auto 6px;font-size:8vh}#start{font-size:14px;padding:5px 24px}section{top:34%}#hint{bottom:10%}footer button{width:15vh}.life{height:11px}.name{font-size:12px}.guard{height:3px}}
+@media(max-height:530px) and (min-width:600px){#pause{align-self:end;position:absolute;right:3vw;bottom:28%}}
+@media(max-height:530px) and (max-width:680px){#hint{display:none}}
+</style></head>
+<body><canvas id="ring"></canvas>
+<main>
+<header><div class="player"><div class="name"><b>1P</b>菜猫</div><div class="life"><i id="hp0"></i></div><div class="guard"><i id="sp0"></i></div></div>
+<span id="clock">60</span>
+<div class="player blue"><div class="name"><span id="enemy">蓝莓团子</span><b>CPU</b></div><div class="life"><i id="hp1"></i></div><div class="guard"><i id="sp1"></i></div></div></header>
+<section id="panel"><h1 id="name">擂台准备中</h1><p id="intro"></p><button id="start" hidden>开 打　▶</button></section>
+<div id="hint">靠近再出拳　·　对手蓄力时按住防守</div>
+<footer><aside><button id="left">◀<small>← / A</small></button><button id="right">▶<small>→ / D</small></button></aside><button id="pause" aria-label="暂停或继续">Ⅱ</button>
+<aside><button id="block">防<small>X / K</small></button><button id="hit">拳<small>Z / J</small></button></aside></footer>
+</main><script src="fight.js"></script></body></html>
