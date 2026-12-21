@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src https://api.github.com https://raw.githubusercontent.com; base-uri 'none'; form-action 'none'">
+<title>菜猫的故事放映室</title>
+<style>
+*{box-sizing:border-box}
+body{--paper:#0b1418;--tint:#263c40;--gold:#ffa37e;--text:#f3ebdb;--small:#b6c9c5;background:radial-gradient(ellipse 540px 470px at 50% 0,var(--tint),transparent),var(--paper);color:var(--text);font:17px/1.86 system-ui,sans-serif;margin:0;min-height:100svh}
+body.sun{--paper:#24170f;--tint:#724328;--gold:#ffce76;--small:#f1c5a4}
+body.sea{--paper:#08152c;--tint:#263967;--gold:#86dfdc;--small:#b7c5ee}
+main{max-width:584px;margin:auto;padding:16px 21px max(20px,env(safe-area-inset-bottom))}
+header,footer,#scene{display:flex;align-items:center;justify-content:space-between;color:var(--small);font:13px/1.7 system-ui,sans-serif;letter-spacing:.11em}
+header b,button b,#scene strong{color:var(--gold)}
+header b{font-size:15px;letter-spacing:.2em}
+figure{position:relative;margin:16px 0 19px;overflow:hidden;border-radius:5px;background:linear-gradient(180deg,#0001 0%,var(--tint) 75%);box-shadow:inset 0 0 0 1px #94c2aa32}
+svg{display:block;width:100%;color:var(--gold)}
+#moon{transform:translateY(6px);transition:transform 1.2s}
+.ending #moon{transform:translateY(-27px)}
+#film{position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(transparent 0px 2px,#0001 2px 3px);box-shadow:inset 0 0 64px #01111799}
+h1{margin:7px 0 12px;font:700 clamp(24px,6vw,33px)/1.4 SimSun,'Songti SC',serif;letter-spacing:.07em}
+p{margin:0 0 21px;overflow-wrap:anywhere}
+nav{display:grid;gap:10px}
+button,a{color:inherit;cursor:pointer;touch-action:manipulation}
+button{font:inherit;text-align:left;border:none;padding:5px 0;background:none}
+nav button{font-size:16px;padding:12px 16px;min-height:54px;line-height:1.6;display:flex;align-items:center;gap:16px;border-radius:6px;background:linear-gradient(105deg,var(--tint),#ffffff03);border:1px solid #9cc6cb4d}
+nav button b{font:14px monospace}
+nav button:after{content:"›";margin-left:auto;font-size:21px;color:var(--gold)}
+nav button:hover,nav button:active{border-color:var(--gold)}
+a:focus-visible,button:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+footer{border-top:1px solid #ffffff24;padding-top:11px;margin-top:24px}
+footer a{text-underline-offset:4px}
+@media(max-height:720px){main{padding-top:9px}figure{margin:8px 0;max-height:148px}p{font-size:15px;line-height:1.7;margin-bottom:12px}nav button{min-height:43px;padding:8px 10px}footer{margin-top:16px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<header><b>菜猫的故事放映室</b><span id="genre">互动短篇</span></header>
+<figure>
+<svg viewBox="0 0 540 230" aria-hidden="true">
+<defs>
+<radialGradient id="glow"><stop stop-color="currentColor" stop-opacity=".55"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></radialGradient>
+<linearGradient id="fog" x2="0" y2="1"><stop stop-color="#b9c7cb" stop-opacity=".5"/><stop offset="1" stop-color="#26383f" stop-opacity="0"/></linearGradient>
+<pattern id="windows" width="20" height="23" patternUnits="userSpaceOnUse"><rect x="3" y="6" width="10" height="12" fill="#111b21"/><path stroke="#ffffff16" d="M3 6h10v12H3z"/></pattern>
+<filter id="grain"><feTurbulence baseFrequency=".57" numOctaves="2" stitchTiles="stitch"/></filter>
+</defs>
+<g id="moon"><circle cx="329" cy="99" r="126" fill="url(#glow)"/><circle cx="329" cy="99" r="53" fill="currentColor"/>
+<path d="M267 76h95l-69 2M326 106h97l-81 4M220 115h100l-67 4" stroke="#152027" opacity=".4"/></g>
+<path d="M0 122h80V91h29v28h17V66h64v60h43V92h36v43h24v-10h74v-19h26V78h34v32h76V74h37v156H0Z" fill="#0a1824" opacity=".62"/>
+<path d="M0 0h540v220H0z" fill="url(#fog)" opacity=".38"/>
+<path id="buildings" d="M0 36h84v62h70v57h56v43h160v-69h60v-70h69V18h41v212H0Z" fill="#0a1119"/>
+<use href="#buildings" fill="url(#windows)"/>
+<path d="M0 36h84v62h70v57h56v43h160v-69h60v-70h69V18h41v212H0Z" fill="url(#windows)"/>
+<g fill="currentColor"><path d="M43 52h10v12H43zm60 69h10v12h-10zm80 46h10v12h-10zm280-92h10v12h-10zm40-23h10v12h-10z"/></g>
+<path d="M0 9Q212 169 540 29M0 15Q192 182 540 33" stroke="#051019" fill="none" stroke-width="1.6"/>
+<g stroke="#091318" stroke-width="3"><path d="M82 24V3m-14 9h27m352 47V7m-14 13h27m-24 11h23"/></g>
+<path d="M0 205L238 192l128 4 174 14v20H0Z" fill="#060d12"/>
+<g fill="#050b0f"><path d="M251 199q-3-21 10-36l-3-16 11 7q8-3 14 1l10-9-2 20q10 15 3 34z"/>
+<path d="M287 193q36 10 40-12q1-11 11-6q5 16-14 24q-20 8-38 1Z"/></g>
+<g fill="currentColor"><ellipse cx="268" cy="164" rx="2.7" ry="1.8"/><ellipse cx="282" cy="164" rx="2.7" ry="1.8"/></g>
+<rect width="540" height="230" filter="url(#grain)" opacity=".13"/>
+</svg><div id="film"></div>
+</figure>
+<div id="scene"><strong id="step">正在取放映带</strong><span id="progress"></span></div>
+<h1 id="name">等我一下</h1>
+<p id="story" aria-live="polite">正在打开菜猫写的故事。</p>
+<nav id="options"></nav>
+<footer><button id="reset" disabled>重新开始</button><a href="../qq/">回菜猫的房间</a></footer>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id),id=new URLSearchParams(location.search).get('g');
+let scenes,ends,theme;
+const seen=new Set();
+function action(label,number,go){
+ const b=document.createElement('button'),n=document.createElement('b');n.textContent=number;
+ b.append(n,document.createTextNode(label));b.onclick=go;$('options').append(b)
+}
+function show(at){
+ const [words,...choices]=scenes[at],end=!choices.length;
+ if(end)seen.add(at);
+ document.body.className=theme+(end?' ending':'');
+ $('step').textContent=end?'结局 '+(ends.indexOf(at)+1):at?'第二幕':'第一幕';
+ $('progress').textContent='已发现 '+seen.size+' / '+ends.length+' 个结局';
+ $('story').textContent=words;$('options').replaceChildren();
+ if(end)action('换个选择，再玩一遍','↻',()=>show(0));
+ choices.forEach(([text,to],i)=>action(text,String.fromCharCode(65+i),()=>show(to)));
+ window.scrollTo(0,0)
+}
+async function load(){
+ if(!/^[a-f0-9]{20}$/.test(id))throw Error();
+ const path='a166584068-creator/caimao-play-data',name=id+'.json';
+ for(const url of ['https://api.github.com/repos/'+path+'/contents/'+name,'https://raw.githubusercontent.com/'+path+'/main/'+name]){
+  const ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),6500);
+  try{
+   const res=await fetch(url,{credentials:'omit',signal:ctl.signal,redirect:'error'});
+   if(!res.ok)continue;
+   const data=url.includes('api.github.com')?Uint8Array.from(atob((await res.json()).content),x=>x.charCodeAt(0)):new Uint8Array(await res.arrayBuffer());
+   if(data.length>8192)continue;
+   const fingerprint=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',data)),x=>x.toString(16).padStart(2,'0')).join('');
+   if(fingerprint.slice(0,20)!==id)continue;
+   return JSON.parse(new TextDecoder().decode(data));
+  }catch{}finally{clearTimeout(timer)}
+ }
+ throw Error()
+}
+async function start(){
+ const [title,palette,rows]=await load();
+ if(typeof title!=='string'||!['night','sea','sun'].includes(palette)||!Array.isArray(rows)||rows.length>21||rows.length<5)throw Error();
+ ends=[];const reached=new Set([0]);
+ for(const [i,row] of rows.entries()){
+   if(!reached.has(i)||!Array.isArray(row)||row.length<1||row.length>5||typeof row[0]!=='string')throw Error();
+   if(row.length===1)ends.push(i);
+   for(const pair of row.slice(1)){
+    if(!Array.isArray(pair)||typeof pair[0]!=='string'||!Number.isInteger(pair[1])||pair[1]<=i||pair[1]>=rows.length)throw Error();
+    reached.add(pair[1]);
+   }
+ }
+ scenes=rows;theme=palette;$('name').textContent=title;document.title=title+' · 菜猫的故事放映室';
+ $('genre').textContent={night:'深夜场',sun:'午后场',sea:'奇幻场'}[theme];$('reset').disabled=false;
+ $('reset').onclick=()=>show(0);show(0)
+}
+start().catch(()=>{$('name').textContent='这卷故事没打开';$('story').textContent='检查一下链接有没有复制完整，或者等一会儿再试。';$('step').textContent='放映暂停';action('再试一次','↻',()=>location.reload())})
+</script>
+</body>
+</html>
