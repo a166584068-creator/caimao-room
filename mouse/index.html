@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta name="theme-color" content="#fbe7bc">
+<title>菜猫抓老鼠 · 60 秒追逐赛</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;overflow:hidden;color:#472f26;background:#fff3e0;font:16px/1.5 system-ui,"Microsoft YaHei",sans-serif;user-select:none;-webkit-user-select:none}
+canvas{display:block}
+#cv{position:fixed;inset:0;touch-action:none;cursor:crosshair}
+button,a{font:inherit;color:inherit;font-weight:800;cursor:pointer;touch-action:manipulation}
+button{border:2px solid #492e23;border-radius:99px;background:#fffbee;box-shadow:0 4px #492e23;transition:transform .15s,background .15s}
+button:active{transform:translateY(3px);box-shadow:0 1px #492e23}
+button:focus-visible,a:focus-visible{outline:4px solid #097772;outline-offset:5px}
+#hud{position:fixed;inset:max(env(safe-area-inset-top),12px) 10px auto;display:flex;justify-content:center;align-items:center;gap:10px;pointer-events:none}
+#hud[hidden],#card[hidden]{display:none}
+#hud span,#pause{padding:7px 16px;background:#fffbee;border:2px solid #492e23;border-radius:30px;font-size:15px;font-weight:bold;box-shadow:0 3px #492e23}
+#pause{pointer-events:auto;background:#ffd587}
+#score,#timer{display:inline-block;min-width:2ch;line-height:1;font-size:20px;font-variant-numeric:tabular-nums;text-align:center}
+#timer{color:#bc4220}
+#card{position:fixed;inset:0;display:grid;place-items:center;overflow:auto;padding:24px 15px 32px;background:#f9cf8922}
+main{position:relative;width:min(100%,420px);text-align:center;padding:36px 18px 26px;background:#fffbee;border:3px solid #482e25;border-radius:38px;box-shadow:0 8px #60382a,0 24px 44px #9a59262b}
+.badge{position:absolute;top:-16px;left:50%;white-space:nowrap;transform:translateX(-50%) rotate(-3deg);font-size:14px;font-weight:850;letter-spacing:2px;color:#fff9e9;border:2px solid #472f26;border-radius:60px;padding:5px 22px;background:#23796e}
+#cover{width:min(100%,330px);height:auto;margin:auto}
+h1{font-size:clamp(33px,9.4vw,51px);font-weight:950;line-height:1.2;letter-spacing:.03em;margin:2px 0 14px;text-shadow:0 3px #ffd79b}
+p{margin:0 auto 22px;font-size:16px;color:#67483b;font-weight:550;line-height:1.7}
+#start{display:block;width:80%;margin:0 auto 21px;padding:12px 14px;color:#432719;background:#ff9b54;font-weight:900;font-size:21px}
+#start:hover{background:#ffb464}
+a{font-size:14px;text-underline-offset:4px;color:#346460}
+@media(max-height:490px){#cover{display:none}main{padding:25px 16px 12px}h1{font-size:32px}p{margin-bottom:10px}#start{padding:6px;margin-bottom:12px}}
+@media(max-width:360px){#hud span,#pause{font-size:14px;padding:7px 10px}p{font-size:14px}}
+</style>
+</head>
+<body>
+<canvas id="cv" aria-label="移动鼠标、手指或方向键追老鼠"></canvas>
+<div id="hud" hidden><span>抓到 <b id="score">0</b> 只</span><span>剩 <b id="timer">60</b> 秒</span><button id="pause">暂停</button></div>
+<div id="card">
+<main>
+<div class="badge">书铺夜班 · 60 秒</div>
+<canvas id="cover" width="660" height="304" aria-hidden="true"></canvas>
+<h1 id="title">菜猫抓老鼠</h1>
+<p id="hint">说好来看店，怎么还得抓老鼠呀！<br>滑动手指或移动鼠标，带我追上它们。</p>
+<button id="start">开抓！</button>
+<a href="../qq/">逛逛菜猫的秘密房间</a>
+</main>
+</div>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), cv=$('cv'),field=cv.getContext('2d'),cover=$('cover');
+let ctx=field,W,H,topEdge,unit,score=0,left=60,spawnT=0,last=0,mode='menu',frame=0;
+const cat={x:0,y:0,r:32},target={x:0,y:0},mice=[],keys=new Set(),pop=[];
+const clamp=(n,a,b)=>Math.min(b,Math.max(a,n));
+function resize(){
+  W=innerWidth;H=innerHeight;
+  const d=Math.min(devicePixelRatio||1,2);
+  cv.style.width=W+'px';cv.style.height=H+'px';cv.width=W*d;cv.height=H*d;
+  field.setTransform(d,0,0,d,0,0);
+  unit=clamp(Math.min(W,H)/460,.72,1.16);
+  topEdge=Math.min(H*.3,Math.max(72,$('hud').getBoundingClientRect().bottom+10));
+  for(const obj of [cat,target,...mice]){
+    obj.x=clamp(obj.x,0,W);obj.y=clamp(obj.y,topEdge,H);
+  }
+  paint();
+}
+function newMouse(){
+  let x,y;
+  const r=16*unit;
+  for(let i=0;i<24;i++){
+    x=r+Math.random()*Math.max(1,W-2*r); y=topEdge+r+Math.random()*Math.max(1,H-topEdge-2*r);
+    if(Math.hypot(x-cat.x,y-cat.y)>Math.min(220,Math.min(W,H-topEdge)*.45))break;
+  }
+  mice.push({x,y,r,angle:Math.random()*Math.PI*2,turn:0,tail:Math.random()*6});
+}
+function oval(x,y,rx,ry,color,line='',width=2){
+  ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,Math.PI*2);ctx.fillStyle=color;ctx.fill();
+  if(line){ctx.strokeStyle=line;ctx.lineWidth=width;ctx.stroke()}
+}
+function stroke(path,color='#472f26',width=2){
+  ctx.strokeStyle=color;ctx.lineWidth=width;ctx.lineCap='round';ctx.lineJoin='round';ctx.stroke(new Path2D(path))
+}
+function shape(path,fill,line='#472f26',width=2){
+  ctx.fillStyle=fill;ctx.fill(new Path2D(path));if(line)stroke(path,line,width)
+}
+function drawCat(x,y,s,look=0){
+  ctx.save();ctx.translate(x,y);ctx.scale(s,s);
+  oval(0,27,29,6,'#9e612528');
+  for(const side of [-1,1]){
+    ctx.save();ctx.scale(side,1);
+    shape('M10 -20 Q23 -41 27 -30 L30 -5Z','#ff974a');
+    shape('M17 -18 L24 -27 L26 -13Z','#f58581','');ctx.restore();
+  }
+  shape('M-30 -9 C-22 -30 21 -30 30 -9 C43 16 24 27 0 27 C-25 27 -42 14 -30 -9Z','#ffa653');
+  oval(0,13,18,11,'#fff1cd');
+  stroke('M-8 -20 L-7 -15 M0 -22 V-14 M8 -20 L7 -15','#d26a28',3);
+  for(const side of [-1,1]){
+    oval(side*13+look,-1,3.8,5,'#402923');
+    oval(side*13+look+1,-3,1.2,1.2,'#fff');
+    oval(side*20,7,5,2.8,'#f68063');
+    ctx.save();ctx.scale(side,1);stroke('M24 5 L38 2 M24 10 L37 14','#4c3126',1.6);ctx.restore();
+    oval(17*side,24,7,5,'#ffd098','#472f26',1.7);
+  }
+  shape('M-4 6 Q0 4 4 6 L0 10Z','#743635','');stroke('M0 10 Q-3 15 -7 11 M0 10 Q3 15 7 11');
+  ctx.restore();
+}
+function drawMouse(m,s){
+  ctx.save();ctx.translate(m.x,m.y);ctx.scale(s,s);
+  oval(0,15,15,4,'#9e612528');
+  stroke('M1 10 Q-24 26 -27 12 Q-28 '+(2+6*Math.sin(m.tail))+' -36 9','#ab6e62',2.8);
+  for(const side of [-1,1]){
+    oval(side*12,-10,8,8,'#a2b3c0','#513e36');
+    oval(side*12,-10,4.5,4.5,'#f6afb1');
+  }
+  oval(0,1,17,14,'#b9c6c9','#513e36');oval(3,8,10,6,'#fff2dd');
+  for(const side of [-1,1])oval(3+side*7,0,2,2.8,'#352723');
+  oval(4,6,3,2.5,'#a75251');ctx.restore();
+}
+function illustration(){
+  ctx=cover.getContext('2d');ctx.setTransform(2,0,0,2,0,0);
+  oval(166,85,140,55,'#ffeac0');
+  stroke('M15 88 h28 m-12 11 h25 M197 74 h27 m-12 9 h20','#dc8e36',3);
+  for(const [x,y] of [[41,53],[183,28],[290,112],[203,122]]){
+    ctx.save();ctx.translate(x,y);shape('M0 -9 L3 -2 L9 0 L2 3 L0 9 L-3 2 L-9 0 L-2 -3 Z','#fbad3a','#be6e22',1);ctx.restore();
+  }
+  ctx.save();ctx.translate(114,80);ctx.rotate(-.13);drawCat(0,0,1.93,2);ctx.restore();
+  drawMouse({x:261,y:74,tail:1},1.65);stroke('M276 34 l8 -10 m0 19 l13 -5','#cb502b',3);
+  ctx=field;
+}
+function paint(){
+  ctx.fillStyle='#fceacb';ctx.fillRect(0,0,W,H);
+  ctx.fillStyle='#f8dfb6';
+  for(let i=0;i<W;i+=54)for(let j=0;j<H;j+=54)if((i+j)%108===0)ctx.fillRect(i,j,54,54);
+  if(mode==='menu')return;
+  for(const m of mice)drawMouse(m,unit);
+  drawCat(cat.x,cat.y,unit,clamp((target.x-cat.x)/35,-2,2));
+  for(const p of pop){
+    ctx.globalAlpha=Math.min(1,p.life*4);ctx.fillStyle='#145647';ctx.font='bold 25px system-ui';
+    ctx.fillText('+1',p.x-10,p.y-20-60*(.6-p.life));ctx.globalAlpha=1;
+  }
+}
+function run(){
+  if(mode==='playing')return;
+  $('card').hidden=true;$('hud').hidden=false;
+  if(mode!=='paused'){
+    score=0;left=60;spawnT=0;mice.length=0;pop.length=0;
+    cat.x=target.x=W/2;cat.y=target.y=H/2;
+    for(let i=0;i<5;i++)newMouse();
+  }
+  mode='playing';resize();last=performance.now();frame=requestAnimationFrame(loop);
+}
+function stop(next){
+  if(mode!=='playing')return;
+  mode=next;keys.clear();cancelAnimationFrame(frame);
+  $('hud').hidden=true;$('card').hidden=false;
+  const pause=mode==='paused';
+  $('title').textContent=pause?'歇会儿':'抓到 '+score+' 只！';
+  $('hint').textContent=pause?'还剩 '+Math.ceil(left)+' 秒，我盯着它们呢。':score?'说好了，抓鼠的工钱另算。':'它们跑得太快了，再来！';
+  $('start').textContent=pause?'接着追':'再来一局';$('start').focus({preventScroll:true});
+}
+function loop(now){
+  if(mode!=='playing')return;
+  const elapsed=Math.max(0,(now-last)/1000),dt=Math.min(elapsed,.05);last=now;left-=elapsed;
+  if(left<=0){stop('ended');return}
+  if(keys.size){
+    target.x=clamp(target.x+410*dt*(keys.has('ArrowRight')-keys.has('ArrowLeft')),0,W);
+    target.y=clamp(target.y+410*dt*(keys.has('ArrowDown')-keys.has('ArrowUp')),topEdge,H);
+  }
+  cat.r=32*unit;
+  cat.x=clamp(cat.x+(target.x-cat.x)*Math.min(1,dt*9),cat.r,W-cat.r);
+  cat.y=clamp(cat.y+(target.y-cat.y)*Math.min(1,dt*9),topEdge+cat.r,H-cat.r);
+  spawnT+=dt;if(spawnT>2.2&&mice.length<9){spawnT=0;newMouse()}
+  for(let i=mice.length-1;i>=0;i--){
+    const m=mice[i];m.tail+=dt*7;m.r=16*unit;m.turn-=dt;
+    if(m.turn<=0){m.turn=.6+Math.random()*1.4;m.angle+=(Math.random()-.5)*3.6}
+    const step=Math.min(270,83+score*3)*unit*dt;
+    m.x+=Math.cos(m.angle)*step;m.y+=Math.sin(m.angle)*step;
+    if(m.x<m.r||m.x>W-m.r){m.angle=Math.PI-m.angle;m.x=clamp(m.x,m.r,W-m.r)}
+    if(m.y<topEdge+m.r||m.y>H-m.r){m.angle=-m.angle;m.y=clamp(m.y,topEdge+m.r,H-m.r)}
+    if(Math.hypot(m.x-cat.x,m.y-cat.y)<cat.r+m.r*.7){
+      pop.push({x:m.x,y:m.y,life:.6});mice.splice(i,1);score++;newMouse()
+    }
+  }
+  for(let i=pop.length-1;i>=0;i--)if((pop[i].life-=dt)<=0)pop.splice(i,1);
+  paint();$('score').textContent=score;$('timer').textContent=Math.ceil(left);
+  frame=requestAnimationFrame(loop)
+}
+function point(e){if(mode==='playing'&&e.isPrimary){target.x=e.clientX;target.y=e.clientY}}
+cv.addEventListener('pointermove',point);cv.addEventListener('pointerdown',point);
+addEventListener('keydown',e=>{
+  if(mode!=='playing')return;
+  if(e.key==='Escape')stop('paused');
+  if(e.key.startsWith('Arrow')){e.preventDefault();keys.add(e.key)}
+});
+addEventListener('keyup',e=>keys.delete(e.key));
+addEventListener('resize',resize);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stop('paused')});
+$('start').onclick=run;$('pause').onclick=()=>stop('paused');
+resize();illustration();
+</script>
+</body>
+</html>
