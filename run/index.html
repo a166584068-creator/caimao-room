@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'self'; connect-src https://api.github.com https://raw.githubusercontent.com; base-uri 'none'; form-action 'none'">
+<title>流星尾巴跑酷 · 菜猫游乐场</title>
+<style>
+*{box-sizing:border-box;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#141331;color:#fff9e5;font:600 16px/1.5 system-ui,"Microsoft YaHei",sans-serif;overflow:hidden;touch-action:none}
+canvas,main{position:fixed;inset:0;height:100%;width:100%}main{pointer-events:none}
+button{cursor:pointer;pointer-events:auto;color:inherit;font:inherit;border:none;touch-action:manipulation}
+button:active{transform:translateY(3px)}[hidden]{display:none!important}
+header,footer{position:absolute;left:0;right:0;display:flex;align-items:center;justify-content:space-between;padding:0 5vw}
+header{top:max(18px,env(safe-area-inset-top));gap:10px}footer{bottom:max(22px,env(safe-area-inset-bottom));justify-content:center;gap:14px;font-size:14px;color:#efe7ff;letter-spacing:.05em;text-shadow:0 1px 5px #080c22}
+#brand{letter-spacing:.14em;font-size:14px}#brand b{color:#ffce73;font-size:18px}
+nav{display:flex;gap:10px}nav button{display:grid;place-items:center;background:#19183588;border:1px solid #dacaff55;border-radius:50%;width:44px;height:44px}
+section{position:absolute;left:5%;right:5%;top:36%;text-align:center;transform:translateY(-50%);text-shadow:0 3px 20px #1e1342}
+h1{font-size:clamp(31px,min(9vw,10vh),88px);margin:8px auto 12px;line-height:1.18;font-weight:1000;letter-spacing:.045em;text-shadow:0 .065em #643f89,0 .11em #291e54,0 .16em .42em #2c194d88;max-width:13em;text-wrap:balance}
+#tag{font-size:13px;letter-spacing:.24em;color:#ffdc94}
+p{font-size:clamp(14px,2.3vh,18px);margin:14px auto 22px;text-wrap:balance}
+#go{color:#40233b;border-radius:50px;padding:13px 39px 14px;font-weight:900;letter-spacing:.12em;font-size:19px;background:linear-gradient(#ffe9a0,#ffbb59);box-shadow:inset 0 3px #fff9cc,0 5px #da6650,0 10px 28px #37105577}
+#stats{display:flex;align-items:center;gap:14px;font-size:19px;letter-spacing:.04em}#stars{color:#ffdb76}
+#track{position:absolute;left:5%;top:calc(max(18px,env(safe-area-inset-top)) + 58px);border-radius:4px;height:5px;width:90%;background:#fff2;overflow:hidden}
+#bar{height:100%;background:#ffc466}#best{font-size:13px;color:#ffdda5}
+@media(max-height:520px){header{top:10px}section{top:37%}#tag,footer{display:none}p{margin:8px 0 10px;font-size:13px}#go{padding:7px 22px;font-size:16px}h1{margin:0}nav button{width:36px;height:36px}}
+</style>
+</head>
+<body>
+<canvas id="sky" aria-label="在屋顶间跳跃，收集流星"></canvas>
+<main>
+<header><span id="brand"><b>✦</b> 菜猫游乐场</span><div id="stats" hidden><span id="meters"></span><span id="stars"></span></div>
+<nav><button id="sound" aria-label="开启音效">静</button><button id="pause" hidden aria-label="暂停">Ⅱ</button></nav></header>
+<div id="track" hidden><div id="bar"></div></div>
+<section id="cover"><div id="tag">✦　屋顶夜跑　✦</div><h1 id="title">正在铺屋顶…</h1><p id="desc"></p><button id="go" hidden>开始跑酷 ▶</button></section>
+<footer><span id="help">轻触 / 空格跳跃　·　空中再按可二段跳</span><span id="best"></span></footer>
+</main>
+<script src="runner.js"></script>
+</body></html>

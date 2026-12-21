@@ -123,7 +123,9 @@ async function start(){
  $('genre').textContent={night:'深夜场',sun:'午后场',sea:'奇幻场'}[theme];$('reset').disabled=false;
  $('reset').onclick=()=>show(0);show(0)
 }
-start().catch(()=>{$('name').textContent='这卷故事没打开';$('story').textContent='检查一下链接有没有复制完整，或者等一会儿再试。';$('step').textContent='放映暂停';action('再试一次','↻',()=>location.reload())})
+// Keep the already shared QQ link for the converted runner.
+if(id==='77ea399f4a886a916e9c')location.replace('../run/');
+else start().catch(()=>{$('name').textContent='这卷故事没打开';$('story').textContent='检查一下链接有没有复制完整，或者等一会儿再试。';$('step').textContent='放映暂停';action('再试一次','↻',()=>location.reload())})
 </script>
 </body>
 </html>
