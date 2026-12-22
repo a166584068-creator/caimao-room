@@ -5,14 +5,18 @@ const palettes={night:['#100d36','#463295','#fd756b'],mint:['#061937','#165675',
 let game={kind:'fight1',title:'菜猫格斗',enemy:'蓝莓团子',theme:'dusk',style:'counter'};
 let W,H,F,T=0,phase='loading',time=60,actors,plan=0,effect=null,shake=0,anim=0;
 const down=new Map();
-let hard=new URLSearchParams(location.search).get('mode')==='expert';
+const settings=['normal','expert','arcade'];
+let level=Math.max(0,settings.indexOf(new URLSearchParams(location.search).get('mode'))),round=0;
+let hard=level===1;
+function battleStyle(){return level===2?['guard','rush','counter'][round]:game.style}
 let queue=null,freeze=0,chain=0,windowLeft=0,notice='',noticeTime=0,best=0;
 function callout(label){notice=label;noticeTime=.66}
 function selectMode(){
- $('mode').textContent=hard?'高手场 ⇄':'普通场 ⇄';
- $('hint').textContent=(hard?'高手场':'普通场')+'　·　轻轻重 挑飞　/　出拳前按防 弹反';
+ $('mode').textContent=['普通场','高手场','街机三关'][level]+' ⇄';
+ $('enemy').textContent=level===2?(round+1)+'/3 · '+['铁壁','快攻','反击'][round]+' · '+game.enemy:game.enemy;
+ $('hint').textContent=(['普通场','高手场','街机三关'][level])+'　·　轻轻重 挑飞　/　出拳前按防 弹反';
 }
-$('mode').onclick=()=>{hard=!hard;selectMode()};
+$('mode').onclick=()=>{level=(level+1)%settings.length;round=0;selectMode()};
 selectMode();
 function resize(){
  W=Math.min(1320,Math.max(650,innerWidth/innerHeight*635));H=W*innerHeight/innerWidth;
@@ -22,6 +26,7 @@ function resize(){
 }
 resize();addEventListener('resize',resize);
 function reset(){
+ hard=level===1||(level===2&&round>0);selectMode();
  actors=[0,1].map(i=>({x:W*(i?.71:.29),i,d:i?-1:1,hp:100,sp:100,walk:0,wind:0,cool:0,punch:0,stun:0,block:false,flash:0,stance:0,heavy:false,parry:0,air:0,breakTime:0}));
  queue=null;freeze=chain=windowLeft=noticeTime=best=0;time=60;plan=.35;shake=anim=0;effect=null;down.clear();hud()
 }
@@ -38,7 +43,7 @@ function panel(status,title,note,button){
 function start(){
  if(phase==='error'){location.reload();return}
  if(phase==='loading'||phase==='play')return;
- if(phase!=='paused')reset();
+ if(phase!=='paused'){round=phase==='advance'?round+1:0;reset()}
  panel('play');last=performance.now();
 }
 function pause(){
@@ -68,7 +73,7 @@ const keys={KeyA:'left',ArrowLeft:'left',KeyD:'right',ArrowRight:'right',KeyZ:'h
 addEventListener('keydown',e=>{
  if(e.repeat)return;
  if(keys[e.code]){e.preventDefault();press(e.code,keys[e.code])}
- else if(e.code==='KeyR'&&phase!=='loading'&&phase!=='error'){reset();panel('play')}
+ else if(e.code==='KeyR'&&phase!=='loading'&&phase!=='error'){round=0;reset();panel('play')}
  else if(e.code==='Space'||e.code==='Enter'){e.preventDefault();start()}
  else if(['Escape','KeyP'].includes(e.code))pause()
 });
@@ -120,7 +125,7 @@ function step(dt){
  noticeTime-=dt;
  const [a,b]=actors,dist=b.x-a.x;
  if(plan<=0){b.stance=Math.random();plan=.27+Math.random()*.28}
- const speed=(game.style==='rush'?192:159)*(hard?1.29:1);
+ const speed=(battleStyle()==='rush'?192:159)*(hard?1.29:1);
  for(const f of actors){
    for(const k of ['punch','cool','stun','flash','parry','air','breakTime'])f[k]=Math.max(0,f[k]-dt);
    if(f.wind>0){
@@ -128,7 +133,7 @@ function step(dt){
      if(!f.wind){strike(f,actors[1-f.i]);if(!actors[1-f.i].hp)break}
    }
    const free=!f.stun&&!f.wind&&!f.punch;
-   const defend=f.i?dist<198&&(f.stance<(game.style==='guard'?.39:.19)||(hard&&a.wind>0&&!a.heavy&&f.cool===0&&f.stance<.7)):held('block');
+   const defend=f.i?dist<198&&(f.stance<(battleStyle()==='guard'?.39:.19)||(hard&&a.wind>0&&!a.heavy&&f.cool===0&&f.stance<.7)):held('block');
    f.block=free&&defend&&f.sp>0&&!f.breakTime;
    if(!f.block&&!f.breakTime)f.sp=Math.min(100,f.sp+dt*18);
    const move=f.i?(dist>134?-1:dist<114&&f.stance<.55?1:0):Number(held('right'))-Number(held('left'));
@@ -137,7 +142,9 @@ function step(dt){
    if(!f.i&&queue&&(!f.cool||chain)){
      attack(f,queue.heavy,chain>0);queue=null
    }else if(f.i&&!f.cool&&dist<152){
-     attack(f,(a.block&&hard)||f.stance>.78,false)
+     if(battleStyle()==='counter'&&hard&&a.cool===0&&f.stance<.75)continue;
+     attack(f,(a.block&&hard)||f.stance>.78,false);
+     if(battleStyle()==='rush')f.cool-=.13
    }
  }
  if(queue&&(queue.life-=dt)<=0)queue=null;
@@ -146,7 +153,11 @@ function step(dt){
  hud();
  if(!a.hp||!b.hp||!time){
   const win=a.hp>b.hp;
-  panel('end',a.hp===b.hp?'平 局':win?'胜 利！':'落 败','最高 '+best+' 连击　·　'+(win?'小鱼干拿来！':'守住第一拳，再贴近反击。'),'再来一局 ↻')
+  if(win&&level===2&&round<2){
+    panel('advance','第 '+(round+1)+' 关拿下！',round?'最后一关，蓝猫等你打空再反击。':'下一关打快攻，别让它贴脸。','下一关 ▶');
+    return
+  }
+  panel('end',win&&level===2?'三关全胜！':a.hp===b.hp?'平 局':win?'胜 利！':'落 败','最高 '+best+' 连击　·　'+(win?'小鱼干拿来！':'守住第一拳，再贴近反击。'),'再来一局 ↻')
  }
 }
 function oval(x,y,w,h,col){c.beginPath();c.ellipse(x,y,w,h,0,0,Math.PI*2);c.fillStyle=col;c.fill()}
@@ -263,6 +274,6 @@ async function load(){
 }
 load().then(doc=>{
  if(doc.kind!=='fight1'||!Object.hasOwn(palettes,doc.theme)||!['guard','rush','counter'].includes(doc.style)||typeof doc.title!=='string'||typeof doc.enemy!=='string')throw Error();
- game=doc;document.title=game.title+' · 菜猫游乐场';$('enemy').textContent=game.enemy;
+ game=doc;selectMode();document.title=game.title+' · 菜猫游乐场';
  panel('ready',game.title,'轻轻重挑飞　·　重拳破防　·　看准时机弹反','开 打 ▶')
 }).catch(()=>panel('error','擂台没加载好','检查链接或网络。','重新打开'))
