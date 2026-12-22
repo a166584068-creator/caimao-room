@@ -29,14 +29,20 @@ button:active,.on{filter:brightness(1.38);translate:0 3px}
 @media(max-height:530px){p{margin:0 auto 7px}h1{margin:0 auto 6px;font-size:8vh}#start{font-size:14px;padding:5px 24px}section{top:34%}#hint{bottom:10%}footer button{width:15vh}.life{height:11px}.name{font-size:12px}.guard{height:3px}}
 @media(max-height:530px) and (min-width:600px){#pause{align-self:end;position:absolute;right:3vw;bottom:28%}}
 @media(max-height:530px) and (max-width:680px){#hint{display:none}}
+#mode{background:#282044de;border:1px solid #ffd98877;color:#ffe19c;border-radius:9px;padding:10px 16px;margin-right:5px}
+#heavy{border-radius:50%;background:#9e4077}
+#hit{order:-1}#block{order:2}
+@media(max-width:640px){footer{gap:4px}footer aside{gap:5px}footer button{width:min(15vw,68px)}#pause{width:30px;height:30px;font-size:13px}button small{font-size:9px}}
+@media(max-height:530px){#mode{padding:5px 9px;font-size:13px}#hint{display:none}}
+@media(max-height:400px){section{top:33%}p{margin:0 auto 5px}h1{font-size:7vh}}
 </style></head>
 <body><canvas id="ring"></canvas>
 <main>
 <header><div class="player"><div class="name"><b>1P</b>菜猫</div><div class="life"><i id="hp0"></i></div><div class="guard"><i id="sp0"></i></div></div>
 <span id="clock">60</span>
 <div class="player blue"><div class="name"><span id="enemy">蓝莓团子</span><b>CPU</b></div><div class="life"><i id="hp1"></i></div><div class="guard"><i id="sp1"></i></div></div></header>
-<section id="panel"><h1 id="name">擂台准备中</h1><p id="intro"></p><button id="start" hidden>开 打　▶</button></section>
-<div id="hint">靠近再出拳　·　对手蓄力时按住防守</div>
+<section id="panel"><h1 id="name">擂台准备中</h1><p id="intro"></p><button id="mode" hidden>擂台</button> <button id="start" hidden>开 打　▶</button></section>
+<div id="hint">轻 · 轻 · 重　/　蓝猫出拳前按防可反击</div>
 <footer><aside><button id="left">◀<small>← / A</small></button><button id="right">▶<small>→ / D</small></button></aside><button id="pause" aria-label="暂停或继续">Ⅱ</button>
-<aside><button id="block">防<small>X / K</small></button><button id="hit">拳<small>Z / J</small></button></aside></footer>
-</main><script src="fight.js"></script></body></html>
+<aside><button id="block">防<small>X / K</small></button><button id="heavy">重<small>C / L</small></button><button id="hit">轻<small>Z / J</small></button></aside></footer>
+</main><script src="fight.js?v=combo2"></script></body></html>

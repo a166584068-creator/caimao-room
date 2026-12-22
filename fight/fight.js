@@ -5,6 +5,15 @@ const palettes={night:['#100d36','#463295','#fd756b'],mint:['#061937','#165675',
 let game={kind:'fight1',title:'菜猫格斗',enemy:'蓝莓团子',theme:'dusk',style:'counter'};
 let W,H,F,T=0,phase='loading',time=60,actors,plan=0,effect=null,shake=0,anim=0;
 const down=new Map();
+let hard=new URLSearchParams(location.search).get('mode')==='expert';
+let queue=null,freeze=0,chain=0,windowLeft=0,notice='',noticeTime=0,best=0;
+function callout(label){notice=label;noticeTime=.66}
+function selectMode(){
+ $('mode').textContent=hard?'高手场 ⇄':'普通场 ⇄';
+ $('hint').textContent=(hard?'高手场':'普通场')+'　·　轻轻重 挑飞　/　出拳前按防 弹反';
+}
+$('mode').onclick=()=>{hard=!hard;selectMode()};
+selectMode();
 function resize(){
  W=Math.min(1320,Math.max(650,innerWidth/innerHeight*635));H=W*innerHeight/innerWidth;
  const s=innerWidth/W*Math.min(devicePixelRatio||1,2);cv.width=W*s;cv.height=H*s;c.setTransform(s,0,0,s,0,0);
@@ -13,8 +22,8 @@ function resize(){
 }
 resize();addEventListener('resize',resize);
 function reset(){
- actors=[0,1].map(i=>({x:W*(i?.71:.29),i,d:i?-1:1,hp:100,sp:100,walk:0,wind:0,cool:0,punch:0,stun:0,block:false,flash:0,stance:0}));
- time=60;plan=.35;shake=anim=0;effect=null;down.clear();hud()
+ actors=[0,1].map(i=>({x:W*(i?.71:.29),i,d:i?-1:1,hp:100,sp:100,walk:0,wind:0,cool:0,punch:0,stun:0,block:false,flash:0,stance:0,heavy:false,parry:0,air:0,breakTime:0}));
+ queue=null;freeze=chain=windowLeft=noticeTime=best=0;time=60;plan=.35;shake=anim=0;effect=null;down.clear();hud()
 }
 function hud(){
  $('clock').textContent=String(Math.ceil(time)).padStart(2,'0');
@@ -22,7 +31,7 @@ function hud(){
 }
 reset();
 function panel(status,title,note,button){
- phase=status;down.clear();for(const x of document.querySelectorAll('.on'))x.classList.remove('on');
+ phase=status;queue=null;down.clear();$('mode').hidden=!['ready','end'].includes(status);for(const x of document.querySelectorAll('.on'))x.classList.remove('on');
  $('panel').hidden=phase==='play';$('name').textContent=title||'';$('intro').textContent=note||'';
  $('start').hidden=false;$('start').textContent=button||'';$('pause').textContent=phase==='paused'?'▶':'Ⅱ';
 }
@@ -42,21 +51,20 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&phase==='p
 const held=k=>Array.from(down.values()).includes(k);
 function press(source,action){
  if(phase!=='play')return;
- if(action==='hit'&&!actors[0].cool&&!actors[0].stun&&!held('block')){
-   actors[0].wind=.085;actors[0].cool=.46;actors[0].block=false
- }
+ if(action==='block'&&!held('block')&&!actors[0].cool&&!actors[0].stun&&actors[0].sp>=12)actors[0].parry=.135;
+ if(action==='hit'||action==='heavy')queue={heavy:action==='heavy',life:.23}
  down.set(source,action);$(action).classList.add('on')
 }
 function release(source){
  const a=down.get(source);down.delete(source);
  if(a&&!held(a))$(a).classList.remove('on')
 }
-for(const a of ['left','right','hit','block']){
+for(const a of ['left','right','hit','heavy','block']){
  const b=$(a);
  b.onpointerdown=e=>{e.preventDefault();b.setPointerCapture(e.pointerId);press(e.pointerId,a)};
  b.onlostpointercapture=b.onpointercancel=b.onpointerup=e=>release(e.pointerId)
 }
-const keys={KeyA:'left',ArrowLeft:'left',KeyD:'right',ArrowRight:'right',KeyZ:'hit',KeyJ:'hit',KeyX:'block',KeyK:'block'};
+const keys={KeyA:'left',ArrowLeft:'left',KeyD:'right',ArrowRight:'right',KeyZ:'hit',KeyJ:'hit',KeyC:'heavy',KeyL:'heavy',KeyX:'block',KeyK:'block'};
 addEventListener('keydown',e=>{
  if(e.repeat)return;
  if(keys[e.code]){e.preventDefault();press(e.code,keys[e.code])}
@@ -65,44 +73,80 @@ addEventListener('keydown',e=>{
  else if(['Escape','KeyP'].includes(e.code))pause()
 });
 addEventListener('keyup',e=>release(e.code));
+function attack(f,heavy,follow){
+ f.heavy=heavy;f.block=false;f.parry=0;
+ f.wind=f.i?(heavy?.41:hard?.195:.295):heavy?(follow?.125:.238):.076;
+ f.cool=f.wind+(heavy?.58:.37);
+ if(follow)f.x+=15;
+}
 function strike(a,b){
- a.punch=.16;
- if(Math.abs(b.x-a.x)>162)return;
- const guard=b.block&&b.sp>=21;
- b.sp=Math.max(0,b.sp-(b.block?21:0));
- b.hp=Math.max(0,b.hp-(guard?1:a.i?14:13));
- b.stun=guard?.07:.235;b.flash=.12;b.wind=0;b.x+=a.d*(guard?8:26);
- shake=guard?3:9;effect={x:b.x-46*a.d,y:F-85,life:.28,guard};
+ a.punch=a.heavy?.20:.13;
+ if(Math.abs(b.x-a.x)>(a.heavy?185:164)){
+   if(!a.i)chain=windowLeft=0;
+   return
+ }
+ const perfect=!b.i&&b.block&&b.parry>0;
+ const cost=a.heavy?58:24,broken=b.block&&b.sp<cost&&!perfect;
+ const guard=b.block&&!broken;
+ if(perfect){
+   b.sp=Math.min(100,b.sp+20);b.parry=0;a.stun=.68;a.punch=0;
+   callout('弹反！');freeze=.085
+ }else{
+   if(b.block)b.sp=Math.max(0,b.sp-cost);
+   if(broken){b.block=false;b.breakTime=.85;callout('破防！')}
+   const combo=!a.i&&!guard;
+   chain=combo?chain+1:0;
+   const finisher=chain===3;
+   const damage=a.heavy?(finisher?23:18):finisher?14:chain===2?8:9;
+   b.hp=Math.max(0,b.hp-(guard?1:damage));
+   b.stun=broken?.75:guard?.08:finisher?.52:combo?.37:.25;
+   b.flash=.105;b.wind=0;b.x+=a.d*(guard?10:finisher?87:a.heavy?43:13);
+   if(finisher&&a.heavy)b.air=.5;
+   if(combo){
+     best=Math.max(best,chain);
+     if(chain>1)callout(chain+' 连击'+(finisher?(a.heavy?' · 飞天猫爪':' · 追风拳'):''));
+   }
+   windowLeft=combo&&!finisher&&!a.heavy?.36:0;
+   if(!windowLeft)chain=0;
+   freeze=guard?.022:finisher?.103:a.heavy?.065:.036;
+ }
+ shake=guard?3:a.heavy?12:7;effect={x:b.x-46*a.d,y:F-85,life:.28,guard};
 }
 function step(dt){
  if(phase!=='play')return;
+ if(freeze>0){freeze-=dt;return}
  time=Math.max(0,time-dt);anim+=dt;plan-=dt;shake=Math.max(0,shake-dt*72);if(effect)effect.life-=dt;
+ if((windowLeft-=dt)<=0)chain=0;
+ noticeTime-=dt;
  const [a,b]=actors,dist=b.x-a.x;
- if(plan<=0){
-   b.stance=Math.random();plan=.32+Math.random()*.32
- }
- const speed=game.style==='rush'?195:155;
+ if(plan<=0){b.stance=Math.random();plan=.27+Math.random()*.28}
+ const speed=(game.style==='rush'?192:159)*(hard?1.29:1);
  for(const f of actors){
-   for(const k of ['punch','cool','stun','flash'])f[k]=Math.max(0,f[k]-dt);
+   for(const k of ['punch','cool','stun','flash','parry','air','breakTime'])f[k]=Math.max(0,f[k]-dt);
    if(f.wind>0){
-     f.wind=Math.max(0,f.wind-dt);if(!f.wind)strike(f,actors[1-f.i])
+     f.wind=Math.max(0,f.wind-dt);
+     if(!f.wind){strike(f,actors[1-f.i]);if(!actors[1-f.i].hp)break}
    }
    const free=!f.stun&&!f.wind&&!f.punch;
-   const defend=f.i?dist<186&&f.stance<(game.style==='guard'?.42:.22):held('block');
-   f.block=free&&defend&&f.sp>0;
-   if(!f.block)f.sp=Math.min(100,f.sp+dt*23);
-   const move=f.i?(dist>132?-1:dist<103&&f.stance<.55?1:0):Number(held('right'))-Number(held('left'));
+   const defend=f.i?dist<198&&(f.stance<(game.style==='guard'?.39:.19)||(hard&&a.wind>0&&!a.heavy&&f.cool===0&&f.stance<.7)):held('block');
+   f.block=free&&defend&&f.sp>0&&!f.breakTime;
+   if(!f.block&&!f.breakTime)f.sp=Math.min(100,f.sp+dt*18);
+   const move=f.i?(dist>134?-1:dist<114&&f.stance<.55?1:0):Number(held('right'))-Number(held('left'));
    f.walk=free?move:0;f.x+=f.walk*dt*(f.i?speed:268)*(f.block?.35:1);
-   if(free&&!f.block&&!f.cool&&(f.i?dist<149:held('hit'))){
-     f.wind=f.i?(game.style==='rush'?.26:.36):.085;f.cool=f.i?.98:.46
+   if(!free||f.block)continue;
+   if(!f.i&&queue&&(!f.cool||chain)){
+     attack(f,queue.heavy,chain>0);queue=null
+   }else if(f.i&&!f.cool&&dist<152){
+     attack(f,(a.block&&hard)||f.stance>.78,false)
    }
  }
+ if(queue&&(queue.life-=dt)<=0)queue=null;
  if(b.x-a.x<96){const mid=(b.x+a.x)/2;a.x=mid-48;b.x=mid+48}
  a.x=Math.min(W-163,Math.max(67,a.x));b.x=Math.max(a.x+96,Math.min(W-67,b.x));
  hud();
  if(!a.hp||!b.hp||!time){
   const win=a.hp>b.hp;
-  panel('end',a.hp===b.hp?'平 局':win?'胜 利！':'落 败',win?'把小鱼干交出来，冠军饿了。':'守住第一拳，再贴近反击。','再来一局 ↻')
+  panel('end',a.hp===b.hp?'平 局':win?'胜 利！':'落 败','最高 '+best+' 连击　·　'+(win?'小鱼干拿来！':'守住第一拳，再贴近反击。'),'再来一局 ↻')
  }
 }
 function oval(x,y,w,h,col){c.beginPath();c.ellipse(x,y,w,h,0,0,Math.PI*2);c.fillStyle=col;c.fill()}
@@ -136,9 +180,12 @@ function fighter(a){
  const ink='#21152e',fur=a.i?'#65cfff':'#ffbb58',white=a.i?'#d0efff':'#fff0cc',glove=a.i?'#445bda':'#db3942';
  const hit=a.punch>0,guard=a.block,wind=a.wind>0;
  const bob=3*Math.sin(T*6+a.i)+Math.cos(T*19)*3*Math.abs(a.walk);
- const stretch=hit?1:wind?-.25:0;
+ const stretch=hit?(a.heavy?1.30:1):wind?-.25:0;
+
  oval(a.x,F-1,59,8,'#0f0a22a0');
- c.save();c.translate(a.x,F);c.scale(a.d,1);
+ c.save();c.translate(a.x,F-Math.sin(a.air*Math.PI*2)*94);c.scale(a.d,1);
+ if(hit&&a.heavy){for(let i=0;i<3;i++)line("#ffee95",6-i,[43,-61-i*10],[122,-82-i*13])}
+ if(a.air)c.rotate(-a.air*2.5);
  if(a.hp===0){c.translate(-44,-18);c.rotate(-1.23)}
  if(a.flash>0)c.rotate(-.13);
  const stride=Math.sin(T*17)*a.walk*11;
@@ -168,7 +215,7 @@ function fighter(a){
  oval(8,8,5,3,ink);line(ink,13,[-39,-17],[37,-19]);line(glove,8,[-39,-17],[37,-19]);
  path(glove,[-32,-18],[-72,-25+bob],[-57,-14],[-76,-7+bob]);
  c.restore();fist(guard?28:-12-stretch*10,guard?-78:wind?-69:-57);
- if(wind&&a.i){c.font='1000 39px sans-serif';c.fillStyle='#ffe888';c.fillText('!',-6,-163)}
+ if(wind&&a.i){c.font='1000 39px sans-serif';c.fillStyle=a.heavy?'#ff7b5b':'#ffe888';c.fillText(a.heavy?'!!':'!',-8,-163)}
  if(guard){c.beginPath();c.arc(8,-77,68,-1.1,1.1);c.strokeStyle='#8cfaff';c.lineWidth=6;c.stroke()}
  c.restore()
 }
@@ -181,7 +228,11 @@ function render(){
    line(guard?'#79ebff':'#ffe380',life*21,[x+Math.sin(a)*r*.66,y+Math.cos(a)*r*.66],[x+Math.sin(a)*r,y+Math.cos(a)*r])
   }
  }
- c.restore()
+ c.restore();
+ if(noticeTime>0&&phase==='play'){
+  c.save();c.textAlign='center';c.font='italic 1000 38px sans-serif';c.fillStyle='#ffe37c';
+  c.shadowColor='#581636';c.shadowBlur=9;c.fillText(notice,W/2,H*.33);c.restore()
+ }
 }
 let last=performance.now();
 function loop(now){
@@ -213,5 +264,5 @@ async function load(){
 load().then(doc=>{
  if(doc.kind!=='fight1'||!Object.hasOwn(palettes,doc.theme)||!['guard','rush','counter'].includes(doc.style)||typeof doc.title!=='string'||typeof doc.enemy!=='string')throw Error();
  game=doc;document.title=game.title+' · 菜猫游乐场';$('enemy').textContent=game.enemy;
- panel('ready',game.title,'60 秒决胜　/　左右移动，近身出拳，按住防守','开 打 ▶')
+ panel('ready',game.title,'轻轻重挑飞　·　重拳破防　·　看准时机弹反','开 打 ▶')
 }).catch(()=>panel('error','擂台没加载好','检查链接或网络。','重新打开'))
