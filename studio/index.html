@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<title>菜猫的游戏机</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 35%,#293451,#101325 70%);color:#fff1db;min-height:100dvh;display:grid;place-items:center;font:15px system-ui,sans-serif}
+main{width:min(94vw,435px,max(240px,calc((100dvh - 175px)*.75)));padding:14px 0}
+header,footer{display:flex;align-items:center;justify-content:space-between;gap:10px}
+h1{margin:0;font-size:clamp(18px,5vw,24px)}small{color:#92e6d8;font-weight:700;letter-spacing:1px}
+p{line-height:1.55;margin:8px 0 14px;color:#d2d6ec;min-height:23px}
+iframe{border:none;display:block;width:100%;aspect-ratio:3/4;background:#101327;border-radius:16px;outline:2px solid #455174;box-shadow:0 12px 35px #06081866}
+footer{margin:15px 0 0}button{font:inherit;font-weight:750;cursor:pointer;background:#ffcc71;color:#351d33;border:0;border-radius:24px;padding:9px 20px}button:active{transform:translateY(2px)}output{font-weight:700;color:#bad7ee}
+</style>
+<main><header><h1>菜猫的游戏机</h1><small>◈ 猫爪出品</small></header>
+<p>正在打开作品…</p><section></section><footer><output></output><button hidden>再来一局 ↻</button></footer></main>
+<script>
+'use strict';
+// Only this trusted bridge runs in the opaque frame. User games run in a disposable worker.
+function bridge(){
+ const canvas=document.querySelector('canvas'), ctx=canvas.getContext('2d');
+ let worker,port,timer,busy=false,manual,ended=false,last=0;
+ const send=(data)=>parent.postMessage(data,'*');
+ const stop=(error)=>{clearTimeout(timer);ended=true;worker?.terminate();send({error:String(error).slice(0,180)})};
+ const pointer={x:180,y:240,down:false,tap:false};
+ const move=e=>{
+   const r=canvas.getBoundingClientRect();
+   pointer.x=Math.max(0,Math.min(359,(e.clientX-r.left)*360/r.width));
+   pointer.y=Math.max(0,Math.min(479,(e.clientY-r.top)*480/r.height))
+ };
+ canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);move(e);pointer.tap=pointer.down=true};
+ canvas.onpointermove=e=>{if(pointer.down)move(e)};
+ canvas.onpointerup=canvas.onpointercancel=()=>pointer.down=false;
+ function tick(n=1,p=pointer){
+   if(busy||ended)return;
+   busy=true; timer=setTimeout(()=>stop('帧超时'),3000);
+   port.postMessage({p,n});pointer.tap=false
+ }
+ function loop(t){if(ended)return;if(t-last>=15&&!busy){last=t;tick()}requestAnimationFrame(loop)}
+ // No game code or user text enters HTML. Send pixels and win/loss only.
+ function runtime(){
+   self.onmessage=e=>{
+     const out=e.ports[0];self.onmessage=null;
+     let seed=768973,end=0;
+     Math.random=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
+     const surface=new OffscreenCanvas(360,480), c=surface.getContext('2d');
+     const getFrame=makeGame();
+     out.onmessage=({data:{p,n}})=>{
+       try{
+         for(let i=0;i<n&&!end;i++){
+           c.save();const result=getFrame(c,{...p,tap:!!p.tap&&i===0},1/60);c.restore();
+           if(result===1||result===-1)end=result;
+         }
+         const bitmap=surface.transferToImageBitmap();
+         out.postMessage({bitmap,end},[bitmap]);
+       }catch(err){out.postMessage({error:String(err)})}
+     }
+   }
+ }
+ addEventListener('message',e=>{
+   if(e.source!==parent)return;
+   if(worker){if(manual&&e.data.step)tick(e.data.step,e.data.p);return}
+   manual=e.data.manual;
+   const src='"use strict";\nfunction makeGame(){\n'+e.data.js+'\nreturn frame;}\n('+runtime.toString()+')();';
+   const url=URL.createObjectURL(new Blob([src],{type:'text/javascript'}));
+   worker=new Worker(url); URL.revokeObjectURL(url);
+   worker.onerror=e=>stop(e.message+' line '+(e.lineno-2));
+   const ch=new MessageChannel();port=ch.port1;
+   port.onmessage=({data})=>{
+     if(data.error)return stop(data.error);
+     clearTimeout(timer);busy=false;
+     ctx.drawImage(data.bitmap,0,0);data.bitmap.close();
+     if(data.end){ended=true;worker.terminate()}
+     if(manual||data.end||!last)send({end:data.end})
+   };
+   worker.postMessage(null,[ch.port2]);tick();
+   if(!manual)requestAnimationFrame(loop)
+ })
+}
+const $=s=>document.querySelector(s),params=new URLSearchParams(location.search);
+let game,arena;
+function start(){
+ arena=document.createElement('iframe');arena.sandbox='allow-scripts';arena.title='游戏画面';
+ arena.onload=()=>arena.contentWindow.postMessage({js:game.js,manual:params.get('check')==='1'},'*');
+ arena.srcdoc=`<!doctype html><meta charset=utf-8><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; worker-src blob:; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"><style>body{margin:0;overflow:hidden}canvas{display:block;width:100vw;height:100vh;touch-action:none;user-select:none}</style><canvas width=360 height=480></canvas><script>(${bridge.toString()})();<\/script>`;
+ $('section').replaceChildren(arena);$('button').hidden=false;$('output').textContent='准备开玩';
+ document.body.dataset.step='0';document.body.dataset.end='0'
+}
+addEventListener('message',e=>{
+ if(!arena||e.source!==arena.contentWindow)return;
+ const d=e.data;
+ document.body.dataset.end=d.error?'error':String(d.end);
+ document.body.dataset.step=String(+document.body.dataset.step+1);
+ if(d.error){console.error(d.error);$('output').textContent='这局卡住了';return}
+ $('output').textContent=d.end===1?'过关啦！':d.end===-1?'就差那么一点！':'进行中'
+});
+$('button').onclick=start;
+async function loadGame(){
+ const id=params.get('g');
+ if(!/^[a-f0-9]{20}$/.test(id))throw Error();
+ const repo='a166584068-creator/caimao-play-data';
+ for(const link of ['https://raw.githubusercontent.com/'+repo+'/main/'+id+'.json','https://api.github.com/repos/'+repo+'/contents/'+id+'.json']){
+  try{
+   const r=await fetch(link,{credentials:'omit',redirect:'error',signal:AbortSignal.timeout(9000)});
+   if(!r.ok)continue;
+   const data=link.includes('api.github.com')?Uint8Array.from(atob((await r.json()).content),c=>c.charCodeAt(0)):new Uint8Array(await r.arrayBuffer());
+   if(data.length>32768)continue;
+   const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',data)),x=>x.toString(16).padStart(2,'0')).join('');
+   if(!hash.startsWith(id))continue;
+   const obj=JSON.parse(new TextDecoder().decode(data));
+   if(obj.kind!=='studio1'||typeof obj.js!=='string')continue;
+   game=obj;document.title=$('h1').textContent=obj.title;$('p').textContent=obj.guide;start();return
+  }catch{}
+ }
+ throw Error()
+}
+loadGame().catch(()=>{$('p').textContent='没取到这份作品，刷新试试吧。'})
+</script></html>
