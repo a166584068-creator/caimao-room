@@ -5,15 +5,93 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#0a1636">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; media-src 'self' blob:; style-src 'self' 'unsafe-inline'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-2+RE+P6ArN0OaXNuBP2iVCAs/Iowjxp8myIH0Hvx0lE='; img-src 'self' data:; media-src 'self' blob:; style-src 'self' 'unsafe-inline'; connect-src 'none'; form-action 'none'; base-uri 'none'">
 <title>星星回信 · 菜猫的屋顶</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="night.css">
-<script src="score.js" defer></script><script src="music.js" defer></script><script src="roof.js" defer></script>
+<style>*{box-sizing:border-box}
+:root{color-scheme:dark;--cream:#fff2d1;--gold:#ffdb93;--edge:rgba(255,238,206,.42);--ink:#202038;--serif:"Kaiti SC","STKaiti","KaiTi","Noto Serif CJK SC","Songti SC",SimSun,serif}
+body{margin:0;color:var(--cream);background:linear-gradient(#070d28,#122555 60%,#764458);font:16px/1.6 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+button,a,input,summary{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button,a{background:none;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:9px;border:none;padding:0}
+button:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var(--gold);outline-offset:5px}
+button:active,a:active{transform:scale(.97)}
+button:hover,a:hover{filter:brightness(1.1)}
+svg{width:1.22em;height:1.22em;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linejoin:round;stroke-linecap:round}
+[hidden]{display:none!important}
+main{height:100vh;height:100dvh;min-height:610px;width:100%;position:relative;overflow:hidden;isolation:isolate;text-align:center}
+#town,#dust{position:absolute;height:100%;top:0;pointer-events:none}
+#town{width:100%;min-width:120vh;min-width:120dvh;transform:translateX(-50%);left:50%;z-index:-3}
+#dust{width:100%;left:0;z-index:-1}
+main:before{content:"";position:absolute;inset:0;z-index:-2;background:linear-gradient(#0407224a,transparent 19%,transparent 44%,#06103642 57%,transparent 72%)}
+nav{position:absolute;top:max(17px,env(safe-area-inset-top));left:3.4%;right:3.4%;display:flex;justify-content:space-between;z-index:3}
+nav button,nav a{min-height:44px;padding:0 10px;letter-spacing:2px;font-size:14px}
+nav a{gap:3px}
+header{position:absolute;top:10%;width:100%;pointer-events:none}
+small{display:flex;align-items:center;justify-content:center;gap:16px;letter-spacing:.38em;font-size:12px;text-indent:.38em;color:var(--gold)}
+small i{height:1px;width:44px;position:relative;background:linear-gradient(90deg,transparent,#ffda8eaa)}
+small i:last-child{transform:rotate(180deg)}
+small i:after{content:"";position:absolute;width:5px;height:5px;transform:rotate(45deg);right:0;bottom:-2px;background:var(--gold)}
+h1{font:normal clamp(44px,min(8.2vh,11.5vw),88px)/1.24 var(--serif);letter-spacing:.24em;text-indent:.24em;margin:1.3vh 0 1.6vh;text-shadow:0 0 23px #faaf6355}
+p{margin:0}
+#letter{letter-spacing:.12em;color:#f8f0e4;font-size:clamp(14px,1.86vh,19px)}
+#sky{position:absolute;left:50%;transform:translateX(-50%);top:31%;height:17%;width:min(85%,950px);touch-action:pan-y}
+#threads,#keys{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#threads{pointer-events:none;left:-35px;top:-35px;width:calc(100% + 70px);height:calc(100% + 70px)}
+#keys button{position:absolute;translate:-50% -50%;height:38px;width:34px;border-radius:50%}
+#keys button:hover,#keys button:focus-visible{box-shadow:0 0 13px #fff5b155}
+.dock{position:absolute;top:50%;width:100%;display:flex;flex-direction:column;align-items:center}
+#line{font-size:13px;letter-spacing:.14em;color:#fff4d9;text-shadow:0 1px 6px #000;min-height:1.8em}
+.actions{display:flex;align-items:center;justify-content:center;gap:18px;margin-top:2.2vh}
+.actions button,.gold,#save{height:52px;min-width:158px;letter-spacing:.08em;padding:0 21px;border-radius:27px;transition:background .25s,box-shadow .25s}
+#listen,.gold{background:linear-gradient(114deg,#ffe9b4,#ffcf80);color:#251d27;box-shadow:0 3px 25px #ffc77825,0 0 55px #f9861117,inset 0 1px #fff8ce}
+#listen{position:relative;overflow:hidden;isolation:isolate}
+#listen:after{content:"";position:absolute;inset:0;transform-origin:left;transform:scaleX(var(--progress,0));background:#efa13e77;z-index:-1}
+#listen .stop,#listen.playing .start{display:none}
+#listen.playing .stop{display:block}
+#write,#save{background:#07173960;border:1px solid var(--edge);backdrop-filter:blur(6px)}
+#write:hover,#save:hover{background:#203970bb}
+#again{font-size:14px;color:#fff7dd;letter-spacing:.16em;text-shadow:0 0 4px #000d,0 1px 4px #000;padding:10px 20px}
+#cat{position:absolute;top:77%;left:50%;translate:-50%;border-radius:40%;height:16%;width:max(8vw,10vh);cursor:help}
+dialog{width:min(430px,94vw);padding:28px clamp(18px,5vw,32px) 22px;color:var(--cream);background:radial-gradient(ellipse at 100% 0,#243666,#101c40 70%);border:1px solid #d3dfff47;box-shadow:0 26px 110px #0009;border-radius:24px;max-height:90vh;max-height:90dvh}
+dialog::backdrop{background:#02081c99;backdrop-filter:blur(6px)}
+.close{position:absolute;top:10px;right:12px;width:44px;height:44px;font-size:24px;color:#fff9debb}
+h2{font:normal 30px var(--serif);letter-spacing:.08em;margin:2px 0 12px}
+dialog p,details{font-size:14px;line-height:1.75;color:#e5e6ee}
+label{position:absolute;clip-path:inset(100%)}
+input{margin:18px 0 10px;display:block;border:1px solid #fdf3d366;border-radius:12px;background:#030a236b;outline:none;cursor:text;width:100%;height:54px;padding:0 13px}
+input::placeholder{color:#d3d8e4ac}
+input:focus{border-color:var(--gold)}
+.muted,.privacy{font-size:13px;color:#cad0e1}
+form .gold,#save{width:100%;margin-top:26px}
+.privacy{margin-top:18px;text-align:center}
+.row{display:flex;gap:8px;align-items:center;margin-top:16px}
+.row input{min-width:0;flex:1;margin:0;font-size:14px}
+.row button{font-size:14px;min-width:auto;letter-spacing:0;padding:0 14px;height:46px}
+#save{margin:14px 0;font-size:14px;height:46px}
+summary{padding:6px 0}
+#commands button{display:block;padding:4px 0;overflow-wrap:anywhere;text-align:left;color:var(--gold);font-size:15px;border-bottom:1px dotted var(--edge);margin-top:6px}
+#commands{padding:6px 0;font-size:13px}
+@media(max-width:560px){
+  header{top:12%} h1{font-size:clamp(39px,min(7vh,13vw),62px);margin:1.7vh 0 1.9vh}
+  small{font-size:11px} #letter{font-size:14px;letter-spacing:.06em}
+  .actions{gap:12px} .actions button{min-width:0;width:clamp(126px,39vw,157px);height:48px;padding:0 8px;letter-spacing:.04em;gap:7px;font-size:15px}
+  nav{top:max(10px,env(safe-area-inset-top))} nav button,nav a{font-size:13px}
+  #sky{width:91%;top:32%;height:16%}
+  .dock{top:51%}#again{padding:8px 18px}
+}
+@media(max-height:695px){
+  header{top:9%} h1{font-size:40px;margin:6px 0}
+  .actions{margin-top:11px} .actions button{height:44px}
+  #letter{font-size:13px} #again{font-size:13px;padding:6px 18px}
+}
+@media(max-height:490px){#town{min-width:818px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
 </head>
 <body>
 <main>
-  <img id="town" src="dusk.webp" alt="晚霞还没熄，一只红围巾的小黑猫在屋顶上听星星。">
+  <div id="town" role="img" aria-label="晚霞还没熄，一只红围巾的小黑猫在屋顶上听星星。" style="background:url(dusk.webp) center / 100% 100% no-repeat"></div>
   <canvas id="dust" aria-hidden="true"></canvas>
   <nav>
     <a href="../qq/" aria-label="回到菜猫的阁楼"><svg viewBox="0 0 24 24"><path d="m14 5-7 7 7 7"/></svg>阁楼</a>
@@ -62,4 +140,495 @@
     <p class="privacy" id="copied" role="status">链接里只有音符，留好链接，哪天都能听。</p>
   </div>
 </dialog>
-</body></html>
+<script>// 一枚星谱只带两小节旋律、调性、速度和收尾方式。
+globalThis.StarScore = (() => {
+  "use strict";
+  const keys = [60, 62, 65, 63, 58], tempos = [92, 78, 118];
+  const starts = [[0], [0, 2], [0, 1, 2.5], [0, 1, 1.5, 2.5],
+    [0, .5, 1.5, 2, 3], [0, .5, 1, 1.5, 2.5, 3], [0, .5, 1, 1.5, 2, 2.5, 3]];
+  const sum = chars => chars.reduce((total, ch) => total + ch.codePointAt(0), 0);
+
+  function melody(phrase, bar) {
+    const chars = phrase.match(/[\p{L}\p{N}]/gu);
+    const n = Math.min(chars.length, 7);
+    let step, last;
+    return Array.from({length: n}, (_, i) => {
+      const chunk = chars.slice(i * chars.length / n, (i + 1) * chars.length / n);
+      const pitch = sum(chunk);
+      if (!i) step = 2 + pitch % 3;
+      else if (chunk.length !== 1 || chunk[0] !== last) {
+        step += [-2, -1, 1, 2, 1][pitch % 5];
+        if (step < 0) step = 2;
+        if (step > 5) step = 3;
+      }
+      last = chunk.length === 1 ? chunk[0] : null;
+      if (n > 1 && i === n - 1) {
+        if (/[?？]/.test(phrase)) return 5;
+        if (bar) return step <= 2 ? 2 : 4;
+      }
+      return step;
+    });
+  }
+
+  function compose(text) {
+    if (typeof text !== "string") return "";
+    text = text.replace(/_/g, " ");
+    const parts = text.match(/[\p{L}\p{N}]+[^\p{L}\p{N}]*/gu);
+    if (!parts) return "";
+    const chars = text.match(/[\p{L}\p{N}]/gu);
+    let phrases;
+    if (parts.length === 1) {
+      const half = Math.ceil(chars.length / 2);
+      phrases = [chars.slice(0, half).join(""), [...parts[0]].slice(chars.length === 1 ? 0 : half).join("")];
+    } else {
+      // 在最靠近中间的停顿换气，两个位置一样近时取前一个。
+      const half = [...text].length / 2;
+      let split = 1, count = 0, best = Infinity;
+      for (let i = 1; i < parts.length; ++i) {
+        count += [...parts[i - 1]].length;
+        if (Math.abs(count - half) < best) {
+          best = Math.abs(count - half);
+          split = i;
+        }
+      }
+      phrases = [parts.slice(0, split).join(""), parts.slice(split).join("")];
+    }
+    const tempo = /[！!]/.test(text) ? 2 : /…|\.\.\./.test(text) ? 1 : 0;
+    const open = /(?:[？?…]|\.\.\.)[ ”’」』"]*$/.test(text);
+    return encode(sum(chars) % keys.length, tempo, open, phrases.map(melody));
+  }
+
+  function encode(key, tempo, open, bars) {
+    const bytes = [0x40 | (key << 3) | (tempo << 1) | Number(open)];
+    for (const bar of bars) {
+      let word = bar.length << 21;
+      bar.forEach((degree, i) => { word |= degree << (18 - i * 3); });
+      bytes.push(word >> 16, word >> 8 & 255, word & 255);
+    }
+    let crc = 0;
+    for (const byte of bytes) {
+      crc ^= byte;
+      for (let bit = 0; bit < 8; ++bit) crc = ((crc << 1) ^ (crc & 128 ? 7 : 0)) & 255;
+    }
+    return "S" + btoa(String.fromCharCode(...bytes, crc)).slice(0, 11).replace(/\+/g, "-").replace(/\//g, "_");
+  }
+
+  function decode(code) {
+    if (typeof code !== "string" || !/^S[A-Za-z0-9_-]{11}$/.test(code)) return null;
+    const raw = atob(code.slice(1).replace(/-/g, "+").replace(/_/g, "/") + "=");
+    const bytes = Array.from(raw, ch => ch.charCodeAt(0));
+    const key = bytes[0] >> 3 & 7, tempo = bytes[0] >> 1 & 3, open = bytes[0] & 1;
+    if (bytes[0] >> 6 !== 1 || key >= keys.length || tempo >= tempos.length) return null;
+    const bars = [];
+    for (const pos of [1, 4]) {
+      const word = bytes[pos] << 16 | bytes[pos + 1] << 8 | bytes[pos + 2];
+      const bar = Array.from({length: word >> 21}, (_, i) => word >> (18 - i * 3) & 7);
+      if (!bar.length || bar.some(step => step > 5)) return null;
+      bars.push(bar);
+    }
+    if (encode(key, tempo, open, bars) !== code) return null;
+    return arrange(keys[key], tempos[tempo], open, bars);
+  }
+
+  function arrange(key, bpm, open, bars) {
+    const chords = [[5, 9, 12, 16, 19], [4, 7, 12, 14, 19], [2, 5, 9, 12, 16],
+      [7, 11, 14, 17, 21], open ? [7, 9, 12, 14, 17] : [0, 4, 7, 12, 14]];
+    const bass = chords.map((chord, i) => [[0, 4, 8, 10, 12][i], chord.map(p => key + p)]);
+    const tune = [], bounce = bpm === 118;
+    bars.forEach((bar, j) => {
+      const beats = starts[bar.length - 1];
+      bar.forEach((step, i) => {
+        const t = beats[i], next = beats[i + 1] ?? (j ? 3.8 : 3.45);
+        const d = Math.min(2.4, (next - t) * (bounce ? .74 : 1.06)), v = t % 1 ? .86 : 1;
+        tune.push([4 * j + t, key + [4, 7, 9, 12, 14, 16][step], d, v]);
+        if (!j) {
+          const answer = t < 2 ? [5, 9, 12, 14, 16, 21] : [7, 9, 11, 14, 16, 19];
+          tune.push([8 + t, key + answer[step], d, v * .95]);
+        }
+      });
+    });
+    const end = open ? [[0, 9], [.5, 12], [1.5, 14]] :
+      bounce ? [[0, 16], [.5, 14], [1.5, 7], [2, 12]] : [[0, 14], [1, 7], [1.5, 12]];
+    end.forEach(([t, p], i) => {
+      const last = i === end.length - 1;
+      tune.push([12 + t, key + p, last ? 2.1 : .72, last ? 1 : .8]);
+    });
+    return {bpm, key, tune: tune.sort((a, b) => a[0] - b[0]), bass};
+  }
+
+  return {compose, decode};
+})();
+
+// Beats and pitches live in the score. Only the players and the arrangement change here.
+globalThis.RoofMusic = (() => {
+  "use strict";
+  const rate = 32000;
+  function arrange(parts) {
+    const two = parts.length === 2, bpm = two ? Math.round((parts[0].bpm + parts[1].bpm) / 2) : parts[0].bpm;
+    const beat = 60 / bpm, notes = [], stars = [], base = parts[0].key;
+    function note(t, p, d, voice, volume, pan) {
+      notes.push({at:t * beat, pitch:p, life:d * beat, voice, volume, pan});
+    }
+    function lead(t, p, d, v, side, tail=false) {
+      const voice = side ? 'bell' : 'felt';
+      const pan = two ? (side ? .32 : -.32) : (p-base-8)/34;
+      note(t, p, d, voice, v*(tail? .72:1), pan);
+      stars.push({at:t * beat, pitch:p, side, voice, tail});
+    }
+    // A letter is two bars followed by the cat playing a variation of the first bar.
+    // With two letters, let each finish speaking before the two hands meet in the coda.
+    parts.forEach((s,i) => {
+      for (let [t,p,d,v] of s.tune) {
+        if (!two || t < 8) lead(t + i*8,p - s.key + base,d,v,i);
+      }
+    });
+    if (two) {
+      for (const [t,p,d,v] of parts[0].tune) {
+        if (t>=8 && t<12) lead(8+t,p,d,v,0,true);
+      }
+      for (const [t,p,d,v] of parts[1].tune) {
+        if (t>=8 && t<11.5) lead(8.5+t,p-parts[1].key+base+12,Math.min(d,11.5-t),v,1,true);
+        if (t>=12) lead(8+t,p-parts[1].key+base,d,v,1,true);
+      }
+      lead(20,base+4,1,.82,0,true);
+      lead(21,base+7,.8,.8,0,true);
+      lead(22,base,1.9,.95,0,true);
+    }
+    const last = parts[parts.length-1];
+    const chords = two ? [...parts[0].bass.slice(0,2), ...parts[0].bass.map(([t,ps])=>[t+8,ps])] : parts[0].bass;
+    for (const [t,ps] of chords) {
+      const final = t===(two?20:12);
+      const tones = final ? last.bass[last.bass.length - 1][1].map(p=>p-last.key+base) : ps;
+      const width = (t%8===0 && t>=(two?16:8)) || t%8===2 ? 2 : 4;
+      note(t,tones[0]-24,width,'low',.7,0);
+      for (const [i,n] of [2,1,3,2,4,3,1].entries()) {
+        if ((i+1)*.5>=width) break;
+        note(t+.5*(i+1),tones[n]-12,.95,'felt',.27*(i%2? .77:1),i%2? .45:-.35);
+      }
+    }
+    return {stars:stars.sort((a,b)=>a.at-b.at),notes,beat,duration:(two?24:16)*beat+1.15};
+  }
+  // Short wooden attack, separate decays for the body and the bright overtones.
+  function pluck(pitch,voice) {
+    const freq=440*2**((pitch-69)/12);
+    const out = new Float32Array(Math.floor(rate*3.6));
+    const partials = voice==='bell' ? [[1,.82,1.85],[1.003,.22,2.25],[2.009,.32,3.9],[4.17,.16,8],[6.3,.08,23]]
+      : voice==='felt' ? [[1,.8,1.68],[.998,.24,2],[2.002,.32,3.5],[3.01,.18,6],[5.02,.08,18]]
+      : [[1,.8,1.64],[2,.49,2.8],[3,.2,5],[4,.11,10]];
+    for (const [ratio,vol,decay] of partials) {
+      const w=2*Math.PI*ratio*freq/rate, c=2*Math.cos(w), fade=Math.exp(-decay/rate);
+      let x=0,y=Math.sin(w),amp=vol;
+      for(let i=0; i<out.length && amp>.0004;i++) {
+        out[i]+=x*amp;
+        const z=y*c-x; x=y; y=z; amp*=fade;
+      }
+    }
+    for(let i=0;i<480;i++) out[i]*=Math.min(1,i/(voice==='low'?440:145));
+    return out;
+  }
+  function render(song) {
+    const size=Math.ceil(rate*song.duration), left=new Float32Array(size),right=new Float32Array(size),samples=new Map();
+    for (let n of song.notes) {
+      const key=n.pitch+n.voice;
+      if(!samples.has(key))samples.set(key,pluck(n.pitch,n.voice));
+      const wave=samples.get(key),start=Math.floor(n.at*rate), release=Math.floor(n.life*rate);
+      const a=n.volume*Math.sqrt((1-n.pan)*.5), b=n.volume*Math.sqrt((1+n.pan)*.5);
+      const damping=Math.exp(-4.8/rate);
+      let env=1;
+      for(let j=0;j<wave.length && start+j<size;j++) {
+        if (j>release) env*=damping;
+        const v=wave[j]*env;
+        left[start+j]+=a*v;right[start+j]+=b*v;
+      }
+    }
+    // Quiet reflections from opposite sides of the street.
+    let peak=.7;
+    for(let i=0;i<size;i++) {
+      if(i>=1456) left[i]+=right[i-1456]*.14;
+      if(i>=1909) right[i]+=left[i-1909]*.13;
+      if(i>=9181) {left[i]+=right[i-9181]*.12;right[i]+=left[i-8317]*.11;}
+      peak=Math.max(peak,Math.abs(left[i]),Math.abs(right[i]));
+    }
+    for(let i=0;i<size;i++){
+      let g=.88/peak*Math.min(1,(size-i)/(rate*.43));
+      left[i]*=g;right[i]*=g;
+    }
+    return [left,right];
+  }
+  function wav([l,r]) {
+    const size=l.length*4, data=new DataView(new ArrayBuffer(44+size));
+    function tag(at,word){[...word].forEach((c,i)=>data.setUint8(at+i,c.charCodeAt(0)));}
+    tag(0,'RIFF');tag(8,'WAVEfmt ');tag(36,'data');
+    for (const [i,n] of [[4,36+size],[16,16],[24,rate],[28,rate*4],[40,size]]) data.setUint32(i,n,true);
+    for (const [i,n] of [[20,1],[22,2],[32,4],[34,16]]) data.setUint16(i,n,true);
+    for(let i=0;i<l.length;i++){
+      data.setInt16(44+4*i,Math.round(l[i]*32767),true);
+      data.setInt16(46+4*i,Math.round(r[i]*32767),true);
+    }
+    return new Blob([data],{type:'audio/wav'});
+  }
+  return {arrange,render,rate,pluck,wav};
+})();
+
+(() => {
+  'use strict';
+  const $=id=>document.getElementById(id);
+  const catLetter=StarScore.compose('今晚的月亮，像被谁咬了一口？');
+  const reduced=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const site='https://a166584068-creator.github.io/caimao-room/stars/';
+  const sky=$('sky'), threads=$('threads'), ctx=threads.getContext('2d');
+  const caption=$('line'), listen=$('listen'), paper=$('paper'), words=$('words');
+  const label=(id,text)=>$(id).querySelector('span').textContent=text;
+  let codes=[], song, track, current, audio, points=[], idleText, labelText, active=false;
+  let touched=-1, touchedAt=0, next=0, starsFrame, serial=0, tipTimer;
+
+  function resizeCanvas(element,w,h) {
+    const ratio=Math.min(2,window.devicePixelRatio||1);
+    element.width=Math.round(w*ratio);
+    element.height=Math.round(h*ratio);
+    const pen=element.getContext('2d');
+    pen.setTransform(ratio,0,0,ratio,0,0);
+    return pen;
+  }
+  function layout() {
+    const dust=$('dust'), bg=resizeCanvas(dust,dust.clientWidth,dust.clientHeight);
+    const w=sky.clientWidth,h=sky.clientHeight;
+    let seed=12017;
+    const random=()=>((seed=Math.imul(seed,16807)>>>0)/4294967296);
+    for(let i=0;i<dust.clientWidth*.41;i++){
+      const x=random()*dust.clientWidth,y=random()*dust.clientHeight*.645;
+      const r=random()**5*1.15+.35;
+      bg.fillStyle='rgba(255,244,204,'+(.11+.66*random())+')';
+      bg.beginPath();bg.arc(x,y,r,0,Math.PI*2);bg.fill();
+    }
+    resizeCanvas(threads,w+70,h+70);
+    const two=codes.length===2;
+    const keys=$('keys');keys.replaceChildren();
+    const main=song.stars.filter(n=>!n.tail);
+    const low=Math.min(...main.map(n=>n.pitch)), high=Math.max(...main.map(n=>n.pitch));
+    points=main.map((note,i)=>{
+      const f=i/(main.length-1);
+      const peak=two ? Math.sin(f*Math.PI*2-.8) : Math.sin(f*Math.PI);
+      const x=w*(.05+.9*f);
+      const y=h*(.63-.24*peak-.47*((note.pitch-low)/Math.max(1,high-low)-.5)+.045*Math.cos(13*f));
+      const b=document.createElement('button');
+      b.style.left=x+'px';b.style.top=y+'px';
+      b.style.width=Math.min(42,w*.9/(main.length-1)+5)+'px';
+      b.setAttribute('aria-label','弹奏第 '+(i+1)+' 颗星');
+      b.onclick=()=>hit(i);
+      keys.append(b);
+      return {x:x+35,y:35+Math.max(.07*h,Math.min(.94*h,y)),note,
+        shine:0,color:note.side?'139,242,255':'255,212,127',r: i===0||i===main.length-1||i%5===2?6.7:3.3};
+    });
+    paint(performance.now());
+  }
+  function paint(now) {
+    ctx.clearRect(0,0,threads.width,threads.height);
+    const t=active?audio.currentTime-current.at:0;
+    if(active){
+      if(t>=song.duration) {stop();return;}
+      const two=codes.length===2;
+      const phase=Math.max(0,Math.floor(t/song.beat/8));
+      if(phase!==current.phase){
+        current.phase=phase;
+        caption.textContent=two?['先听来信','再听回信','现在，一起弹'][phase]||'现在，一起弹'
+           :phase===0?'前半段，照着话里的停顿':'后半段，我偷偷改了几个音';
+      }
+      while(next<song.stars.length && song.stars[next].at<=t) {
+        const n=song.stars[next];
+        let dot=points[next];
+        if(n.tail){
+          dot=points.filter(p=>p.note.side===n.side).reduce((best,p)=>
+            Math.abs(p.note.pitch-n.pitch)<Math.abs(best.note.pitch-n.pitch)?p:best);
+        }
+        dot.shine=now;next++;
+      }
+      listen.style.setProperty('--progress',Math.max(0,t/song.duration));
+    }
+    for(let i=1;i<points.length;i++){
+      const a=points[i-1],b=points[i];
+      ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);
+      ctx.lineWidth=active&&t>b.note.at?1.65:1.1;
+      ctx.strokeStyle='rgba('+b.color+','+(active&&t>b.note.at? .93:.52)+')';
+      ctx.stroke();
+    }
+    let lit=false;
+    points.forEach(({x,y,color,r,shine},i)=>{
+      const pulse=shine?Math.max(0,1-(now-shine)/(reduced?310:980)):0;
+      if(pulse)lit=true;
+      const size=r*(1+pulse*(reduced? .12:.96));
+      const halo=size*5.4;
+      const glow=ctx.createRadialGradient(x,y,0,x,y,halo);
+      glow.addColorStop(0,'rgba('+color+',.94)');
+      glow.addColorStop(.29,'rgba('+color+','+(.27+pulse*.23)+')');
+      glow.addColorStop(1,'rgba('+color+',0)');
+      ctx.fillStyle=glow;ctx.fillRect(x-halo,y-halo,halo*2,halo*2);
+      ctx.fillStyle='#fffcee';ctx.beginPath();ctx.arc(x,y,size*.54,0,2*Math.PI);ctx.fill();
+      if(r>5||pulse>0){
+        ctx.beginPath();ctx.moveTo(x,y-size*1.8);
+        ctx.quadraticCurveTo(x+1,y-1,x+size*1.12,y);ctx.quadraticCurveTo(x+1,y+1,x,y+size*1.8);
+        ctx.quadraticCurveTo(x-1,y+1,x-size*1.12,y);ctx.quadraticCurveTo(x-1,y-1,x,y-size*1.8);ctx.fill();
+      }
+      if(pulse&&!reduced){
+        ctx.strokeStyle='rgba('+color+','+pulse*.8+')';
+        ctx.lineWidth=1;ctx.beginPath();ctx.arc(x,y,9+(1-pulse)*29,0,Math.PI*2);ctx.stroke();
+      }
+    });
+    cancelAnimationFrame(starsFrame);
+    if(active || lit) starsFrame=requestAnimationFrame(paint);
+  }
+  function stop(){
+    serial++;
+    active=false;
+    if(current){
+      current.src.onended=null;
+      current.src.stop();current=null;
+    }
+    next=0;
+    listen.classList.remove('playing');
+    listen.style.removeProperty('--progress');
+    label('listen',labelText);
+    caption.textContent=idleText;
+    paint(performance.now());
+  }
+  async function startAudio(){
+    try{
+      audio ||= new (window.AudioContext||window.webkitAudioContext)();
+      if(audio.state!=='running') await audio.resume();
+      return true;
+    }catch{
+      caption.textContent='这里没法播放。点「带走」能下载曲子。';
+      return false;
+    }
+  }
+  function play(samples,after=0,gain=1) {
+    const buf=audio.createBuffer(samples.length,samples[0].length,RoofMusic.rate);
+    samples.forEach((xs,i)=>buf.copyToChannel(xs,i));
+    const src=audio.createBufferSource(),vol=audio.createGain();
+    vol.gain.value=gain;src.buffer=buf;src.connect(vol);vol.connect(audio.destination);
+    const at=audio.currentTime+after+.035;
+    src.start(at);
+    return {src,at,phase:-1};
+  }
+  async function begin(){
+    if(active){stop();return;}
+    const id=++serial;
+    if(!await startAudio()||id!==serial) return;
+    track ||= RoofMusic.render(song);
+    current=play(track);
+    current.src.onended=stop;
+    active=true;
+    listen.classList.add('playing');
+    label('listen','停一下');
+    paint(performance.now());
+  }
+  async function hit(i){
+    if(performance.now()-touchedAt<70 && touched===i)return;
+    touched=i;touchedAt=performance.now();
+    if(!await startAudio()||!points[i])return;
+    const p=points[i];
+    play([RoofMusic.pluck(p.note.pitch,p.note.voice)],0,active? .18:.37);
+    p.shine=performance.now();paint(performance.now());
+  }
+  $('cat').onclick=async()=>{
+    if(performance.now()-touchedAt<1100)return;
+    touchedAt=performance.now();
+    if(!await startAudio())return;
+    const base=StarScore.decode(codes[0]).key;
+    [12,19,16].forEach((n,i)=>play([RoofMusic.pluck(base+n,'bell')],i*.19,.23));
+    if(!active){
+      caption.textContent='……尾巴碰到琴键了。';
+      clearTimeout(tipTimer);
+      tipTimer=setTimeout(()=>{if(!active)caption.textContent=idleText;},2400);
+    }
+  };
+  function display(fragment,own=false) {
+    const parts=fragment.length<=25?fragment.split('.'):[];
+    const valid=parts.length>=1&&parts.length<=2&&parts.every(k=>StarScore.decode(k));
+    const demo=!valid;
+    codes=valid?parts:[catLetter];
+    const pair=codes.length===2;
+    track=null;
+    song=RoofMusic.arrange(codes.map(StarScore.decode));
+    idleText=demo&&fragment?'谱码不全，先听听这封示范信。':'轻触星星，也能自己弹';
+    labelText=pair?'听合奏':demo?'听菜猫弹':'听这封信';
+    $('letter').textContent=pair?'两句话，两条星轨，最后一起落下。':
+      demo?'今晚的月亮，像被谁咬了一口？':own?'前半段是你的话，后半段归我。':'有人把一句话，藏在星星里寄给你。';
+    label('write',pair?'再回一颗星':own?'寄给朋友':demo?'写一句话':'回一颗星');
+    $('again').hidden=demo;
+    $('again').textContent=own&&!pair?'给自己回一颗星':'另寄一封';
+    $('again').onclick=()=>compose(own&&!pair);
+    $('write').onclick=own&&!pair?take:()=>compose(!demo);
+    stop();
+    layout();
+  }
+  let answering=false;
+  function open(write,title) {
+    stop();$('heading').textContent=title;
+    $('compose').hidden=!write;$('take').hidden=write;
+    paper.showModal();
+  }
+  function compose(reply){
+    answering=reply;
+    $('tip').textContent=reply?(codes.length===2?'这次接蓝色那段。先前的合奏仍在原链接里。':'用你的一句话，跟来信合奏。'):'我会按字和停顿，给这句话谱一段曲子。';
+    words.value='';words.setCustomValidity('');
+    open(true,reply?'回一颗星':'寄一颗星');words.focus();
+  }
+  $('compose').onsubmit=e=>{
+    e.preventDefault();
+    const code=StarScore.compose(words.value.trim());
+    if(!code){words.setCustomValidity('写几个字吧，只有符号还弹不出旋律。');words.reportValidity();return;}
+    const id=answering?codes[codes.length-1]+'.'+code:code;
+    paper.close();
+    try{history.pushState(null,'','#'+id);}catch{location.hash=id;}
+    display(id,true);
+    begin();
+  };
+  words.oninput=()=>words.setCustomValidity('');
+  paper.onclose=()=>{words.value='';};
+  paper.querySelector('.close').onclick=()=>paper.close();
+  function take(){
+    const pair=codes.length===2;
+    $('url').value=site+'#'+codes.join('.');
+    $('guide').textContent=pair?'发给朋友，就能听见你们的合奏。':'把链接发给朋友，等对方回一颗星。';
+    $('copied').textContent='链接里只有音符，留好链接，哪天都能听。';
+    $('commands').replaceChildren(document.createTextNode('点一下复制，发给菜猫就能听她重奏。'));
+    for(const k of (pair ? [codes.join('.'), ...codes] : codes)) {
+      const btn=document.createElement('button');
+      btn.textContent=k.includes('.')?'复制双星合奏口令':'菜猫，弹星星 '+k;
+      btn.onclick=()=>{btn.textContent='菜猫，弹星星 '+k;copy(btn.textContent,btn);};
+      $('commands').append(btn);
+    }
+    $('take').querySelector('details').open=false;
+    open(false,pair?'带走合奏':'带走这封信');
+  }
+  async function copy(value,el){
+    try{
+      await navigator.clipboard.writeText(value);
+      $('copied').textContent='复制好了。';
+    }catch{
+      if(el===$('url')){el.focus();el.select();}else{
+        const range=document.createRange();range.selectNodeContents(el);
+        getSelection().removeAllRanges();getSelection().addRange(range);
+      }
+      $('copied').textContent='长按选中的文字就能复制。';
+    }
+  }
+  $('save').onclick=()=>{
+    track ||= RoofMusic.render(song);
+    const a=document.createElement('a');
+    const file=URL.createObjectURL(RoofMusic.wav(track));
+    a.href=file;a.download=codes.length===2?'星星回信 · 合奏.wav':'星星回信.wav';
+    document.body.append(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(file),60000);
+  };
+  $('copy').onclick=()=>copy($('url').value,$('url'));
+  $('url').onclick=()=> $('url').select();
+  $('share').onclick=take;
+  listen.onclick=begin;
+  window.addEventListener('resize',layout);
+  window.addEventListener('hashchange',()=>{paper.close();display(location.hash.slice(1));});
+  window.addEventListener('pagehide',stop);
+  display(location.hash.slice(1));
+})();
+</script></body></html>
