@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#0a1636">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; media-src 'self' blob:; style-src 'self' 'unsafe-inline'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<title>星星回信 · 菜猫的屋顶</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="night.css">
+<script src="score.js" defer></script><script src="music.js" defer></script><script src="roof.js" defer></script>
+</head>
+<body>
+<main>
+  <img id="town" src="dusk.webp" alt="晚霞还没熄，一只红围巾的小黑猫在屋顶上听星星。">
+  <canvas id="dust" aria-hidden="true"></canvas>
+  <nav>
+    <a href="../qq/" aria-label="回到菜猫的阁楼"><svg viewBox="0 0 24 24"><path d="m14 5-7 7 7 7"/></svg>阁楼</a>
+    <button id="share"><svg viewBox="0 0 24 24"><path d="M5 10v9a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-9M12 14V2m-5 5 5-5 5 5"/></svg>带走</button>
+  </nav>
+  <header>
+    <small><i></i>菜猫的屋顶<i></i></small>
+    <h1>星星回信</h1>
+    <p id="letter">你写一句话，我替你把它弹给星星听。</p>
+  </header>
+  <section id="sky" aria-label="星谱，轻触星星可以弹奏">
+    <canvas id="threads" aria-hidden="true"></canvas>
+    <div id="keys"></div>
+  </section>
+  <div class="dock">
+    <div id="line" role="status">轻触星星，也能自己弹</div>
+    <div class="actions">
+      <button id="listen">
+        <svg class="start" viewBox="0 0 24 24"><path d="M6 4Q6 2 8 3L21 11Q23 12 21 13L8 21Q6 22 6 20Z" fill="currentColor" stroke="none"/></svg>
+        <svg class="stop" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="3" fill="currentColor" stroke="none"/></svg>
+        <span>听一听</span>
+      </button>
+      <button id="write"><svg viewBox="0 0 24 24"><path d="M4 6 20 6Q22 6 22 8V18Q22 20 20 20H4Q2 20 2 18V8Q2 6 4 6Z M3 7l9 7 9-7"/></svg><span>写一句话</span></button>
+    </div>
+    <button id="again" hidden>另寄一封</button>
+  </div>
+  <button id="cat" aria-label="轻轻拍一下菜猫"></button>
+  <noscript>这间音乐屋需要开启 JavaScript。</noscript>
+</main>
+<dialog id="paper" aria-labelledby="heading">
+  <button class="close" aria-label="关闭">×</button>
+  <h2 id="heading">写给星星</h2>
+  <form id="compose">
+    <p id="tip"></p>
+    <label for="words">写一句想让对方听见的话</label>
+    <input id="words" autocomplete="off" placeholder="今晚的月亮，像被谁咬了一口？" required maxlength="64" name="" type="text">
+    <p class="muted">问号往上扬，感叹号跳起来，省略号会慢下来……</p>
+    <button class="gold" type="submit">变成旋律</button>
+    <p class="privacy">在这台设备上谱曲。链接只带乐谱，不带原话。</p>
+  </form>
+  <div id="take" hidden>
+    <p id="guide"></p>
+    <div class="row"><input aria-label="这封信的链接" id="url" readonly><button class="gold" id="copy">复制链接</button></div>
+    <button id="save"><svg viewBox="0 0 24 24"><path d="M12 3V15M7 10l5 5 5-5M4 17v4h16v-4"/></svg>下载这首曲子 · WAV</button>
+    <details><summary>想听菜猫在 QQ 里弹？</summary><div id="commands"></div></details>
+    <p class="privacy" id="copied" role="status">链接里只有音符，留好链接，哪天都能听。</p>
+  </div>
+</dialog>
+</body></html>

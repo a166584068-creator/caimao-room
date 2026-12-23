@@ -1560,6 +1560,7 @@ function paint(t){
  glass.restore()
 }
 const doors = [
+ ['stars','星星回信','把一句话谱成星星，等一首回信','disc'],
  ['moon','月亮借光铺','拨开云，调一调月光','moon'],
  ['fish','金鱼借书证','办张借书证，翻翻观察簿','fish'],
  ['payroll','菜猫的工资条','替我看店，把票根带回来','drawer'],
@@ -1573,7 +1574,7 @@ function enter(key){
  const games={shoes:'moon',payroll:'fish',shop:'sun',rain:'rain'};
  if(!doors.some(item=>item[0]===key))return;
  if($('works').open)$('works').close();
- if(key==='moon'||key==='album'){location.assign('./'+key+'/');return}
+ if(key==='moon'||key==='album'||key==='stars'){location.assign('./'+key+'/');return}
  if(key==='fish'){$('openNotes').click();return}
  if(key==='songs'){panel('disc');$('panel').scrollIntoView({block:'nearest'});return}
  openGame(games[key])
